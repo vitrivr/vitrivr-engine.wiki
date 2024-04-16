@@ -14,7 +14,7 @@
 
 ### PassThroughSegmenter
 
-The `PassThroughSegmenter
+The `PassThroughSegmenter`
 
 ```json
 "pass": {
@@ -25,6 +25,13 @@ The `PassThroughSegmenter
 
 
 ### FixedDurationSegmenter
+
+The `FixedDurationSegmenter`
+
+```mermaid
+flowchart LR
+ p  --> FixedDurationSegmenter --> s
+```
 
 ```json
 "seg": {
