@@ -44,3 +44,20 @@ flowchart LR
 }
 ```
 
+## Aggregator
+
+```mermaid
+flowchart LR
+ p --Retrievable--> Aggregator --Retrievable--> s
+```
+
+The 'AllContentAggregator'
+
+
+```json
+"allContent": {
+   "type": "AGGREGATOR",
+   "factory": "AllContentAggregator"
+}
+```
+
