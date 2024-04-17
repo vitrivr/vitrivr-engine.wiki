@@ -8,9 +8,20 @@
 
 ## Query
 
-# Pipeline
+# Pipeline Components
 
-## Segmenters
+## Enumerator
+
+## Decoder
+
+## Segmenter
+
+```mermaid
+flowchart LR
+ p[ ] --Retrievable--> Segmenter --Retrievable--> s[ ]
+ style p fill:#0000,stroke:#0000,stroke-width:0px
+ style s fill:#0000,stroke:#0000,stroke-width:0px
+```
 
 ### PassThroughSegmenter
 
@@ -48,7 +59,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
- p --Retrievable--> Aggregator --Retrievable--> s
+ p[ ] --Retrievable--> Aggregator --Retrievable--> s[ ]
+ style p fill:#0000,stroke:#0000,stroke-width:0px
+ style s fill:#0000,stroke:#0000,stroke-width:0px
 ```
 
 The 'AllContentAggregator'
@@ -60,4 +73,10 @@ The 'AllContentAggregator'
    "factory": "AllContentAggregator"
 }
 ```
+
+## Extractor
+
+## Exporter
+
+
 
