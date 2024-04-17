@@ -41,7 +41,12 @@ The `FixedDurationSegmenter`
 
 ```mermaid
 flowchart LR
- p  --> FixedDurationSegmenter --> s
+ p[ ]  --> n["`**FixedDurationSegmenter**
+       _duration_
+       _lookAheadTime_
+`"] --> s[ ]
+ style p fill:#0000,stroke:#0000,stroke-width:0px
+ style s fill:#0000,stroke:#0000,stroke-width:0px
 ```
 
 ```json
