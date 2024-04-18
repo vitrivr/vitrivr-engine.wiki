@@ -10,6 +10,46 @@
 
 # Pipeline Components
 
+## Control Flow
+
+### Broadcast
+
+$$
+\begin{align}
+p: & \ Predecessor\\
+s_i: & \ Successor\\
+r: & \ Retrievable
+\end{align}
+$$
+```mermaid
+%%{
+  init: {
+    'theme': 'base',
+    'themeVariables': {
+      'primaryColor': '#2D373C',
+      'primaryTextColor': '#D2EBE9',
+      'primaryBorderColor': '#A5D7D2',
+      'lineColor': '#D20537',
+      'secondaryColor': '#2D373C',
+      'edgeLabelBackground': '#000'
+    }
+  }
+}%%
+flowchart LR
+
+direction LR
+ p[p] -->|r| o[Broadcaster] -->|r| s1[$s_1$]
+ o -->|r| s2[...]
+ o -->|r| s3[$s_i$]
+
+```
+
+
+### Case
+
+
+
+
 ## Enumerator
 
 ## Decoder
