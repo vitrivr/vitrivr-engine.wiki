@@ -9,15 +9,12 @@
 ### CachedContentFactory
 
 ```json
-  "context": {
-    ...
+  "context": {    
     "contentFactory": "CachedContentFactory",
     "local": {
-      ...
       "content": {
         "path": "D:/ptt/cache"
-      },
-      ...
+      },      
    },
 ```
 
