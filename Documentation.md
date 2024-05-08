@@ -2,7 +2,24 @@
 
 ## Structure
 
+
 # Setup
+
+## Content Factories
+### CachedContentFactory
+
+```json
+  "context": {
+    ...
+    "contentFactory": "CachedContentFactory",
+    "local": {
+      ...
+      "content": {
+        "path": "D:/ptt/cache"
+      },
+      ...
+   },
+```
 
 ## Ingest
 
