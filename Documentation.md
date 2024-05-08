@@ -13,7 +13,7 @@
     "contentFactory": "CachedContentFactory",
     "local": {
       "content": {
-        "path": "D:/ptt/cache"
+        "path": "D:/cache"
       },      
    },
 ```
