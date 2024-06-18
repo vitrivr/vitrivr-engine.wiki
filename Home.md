@@ -20,12 +20,9 @@ This is the documentation for [_vitrivr-engine_](https://github.com/vitrivr/vitr
 We have split the documentation into several parts which we think will help you unerstand how to setup and use vitrivr-engine.
 
 * [Getting Started](Getting-Started) - For those who do not care and just want to follow a guide to setup and use vitrivr-engine.
-* [Installation / Setup]() - How to install and set-up vitrivr-engine such that you can use it for your own.
-* [Ingestion of Multimedia]() - How to properly configure and run an ingestion of multimedia content to vitrivr-engine, a prerequisite for retrieval.
-* [Retrieval of Multimedia]() - How to retrieve the previously ingested multimedia content.
-* [Operators] - In-depth documentation of operators, the backbone of vitrivr-engine
-* [Example]() - An example setup, ready to use.
-* [Development] - A guide for developers who either want to contribute towards vitrivr-engine or want to built their own project, using vitrivr-engine.
+* [Documentation](Documentation) - In-depth documentation of how vitrivr-engine works.
+* [Example](Example) - A more advanced example.
+* [Development](Development) - A guide for developers who either want to contribute towards vitrivr-engine or want to built their own project, using vitrivr-engine.
 
 ## Citation
 
