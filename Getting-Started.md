@@ -276,3 +276,74 @@ Depending on your sandbox collection and hardware, this might be already done or
 Once the extraction is complete, you can move on to the retrieval part:
 
 ## Retrieval
+
+For _retrieval_, we strictly operate with vitrivr-engine's [OpenAPI swagger ui](http://localhost:7070/swagger-ui).
+In a real-world scenario, one would likely build an appropriate UI for vitrivr-engine. 
+Currently, there is a [vitrivr-engine video supporting branch of vitrivr-ng-min](https://github.com/vitrivr/vitrivr-ng-min/tree/feature/engine-support) for reference.
+
+### Queries
+
+For querying, one must be aware of the available representations (descriptors) configured on the schema and effectively extracted.
+In this guide, there are two fields, `averagecolor` and `file`.
+The former is a representation of the average colour of the media data as 3-long RGB vector, the latter a table-like strucutre with, among others, the file name as a textual value addressed as `path`.
+
+In the case of a vector representation, **n**earest **n**eighbour **s**earch (NNS) is performed.
+
+Head over to the [OpenAPI swagger ui](http://localhost:7070/swagger-ui) and locate the `query` endpoint.
+Using the swagger UI, try out the query by specifying the _schema_ as `sandbox` and paste the following example NNS query for the field `averagecolor`:
+
+```json
+{
+    "context": {},
+    "inputs": {
+        "color": {
+            "type": "VECTOR",
+            "data": [
+                0.5,
+                0.5,
+                0.5
+            ]
+        }
+    },
+    "operations": {
+        "op_color": {
+            "type": "RETRIEVER",
+            "field": "averagecolor",
+            "inputs": "color"
+        }
+    },
+    "output": "op_color"
+}
+```
+
+![example-query-sandbox-averagecolor](https://github.com/vitrivr/vitrivr-engine/assets/1503249/a6734f59-a653-4814-9497-19fad9280e9c)
+
+
+This will query vitrivr-engine for the average colour with values `[0.5,0.5,0.5]`, which is a medium grey.
+
+---
+
+To query a sub-field of a structured descriptor, such as the `file` field, containing the `path` (text) and `size` (number) sub-fields, a Boolean query on sub-fields are used.
+
+In the followng example, we search for files with a size larger than `15000` bytes:
+
+```json
+{
+    "context": {},
+    "inputs": {
+        "size": {
+            "type": "NUMERIC",
+            "value":"1500",
+            "comparison":">"
+        }
+    },
+    "operations": {
+        "op1": {
+            "type": "RETRIEVER",
+            "field": "file.size",
+            "inputs": "size"
+        }
+    },
+    "output": "op1"
+}
+```
