@@ -341,7 +341,7 @@ In the followng example, we search for files with a size larger than `15000` byt
         "op1": {
             "type": "RETRIEVER",
             "field": "file.size",
-            "inputs": "size"
+            "input": "size"
         }
     },
     "output": "op1"
