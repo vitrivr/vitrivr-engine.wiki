@@ -11,6 +11,7 @@
 as seen in the following architecture diagram.
 
 ![vitrivr-engine](https://github.com/vitrivr/vitrivr-engine/assets/1503249/f6d3e629-50d4-417b-b84d-ea4f102cdce8)
+Source: https://doi.org/10.1145/3643489.3661120
 
 
 This is the documentation for [_vitrivr-engine_](https://github.com/vitrivr/vitrivr-engine/), the **retrieval engine**.
