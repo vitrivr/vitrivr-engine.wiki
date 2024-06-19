@@ -309,7 +309,7 @@ Using the swagger UI, try out the query by specifying the _schema_ as `sandbox` 
         "op_color": {
             "type": "RETRIEVER",
             "field": "averagecolor",
-            "inputs": "color"
+            "input": "color"
         }
     },
     "output": "op_color"
