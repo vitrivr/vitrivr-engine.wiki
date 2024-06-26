@@ -211,4 +211,65 @@ This is useful, if pre-defined ingestion pipelines are to be used. However, ther
 
 # Ingestion
 
+During ingestion, the multimedia data is analysed and features are extracted. 
+Ingestion in vitrivr-engine is based on a _ingestion pipeline_ definition, centered around so-called _operators_.
+The previously introduced analysers are one kind of such operators, which extract feature(s) corresponding to their field.
+Other operators include the previously introduced exporters.
+
+## Ingestion Context
+
+The ingestion context provides vital information -- the _context_ -- to an ingestion pipeline.
+Specifically, there is a `global` and a `local` context. 
+The former provides key-value pairs for operators of the pipeline, while the latter provides key-value pairs
+to specific operators based on their name. More so, the local context may override the global one (e.g. if there is a global `"limit":"100"` key-value pair and a certain local context provides a `"limit":"50"` key-value pair for one operator, this operator will have a `limit` of `50`, in case it supports a limit.
+
+## Ingestion Operator
+
+The _ingestion operator_ is first _defined_ and then _used_ as one component within a pipeline.
+Operators do have various types:
+
+* `ENUMERATOR` enumerates sources and therefore serves as the starting point
+* `DECODER` decode the content into consumable elements
+* `EXTRACTOR` extract features and **have** to be backed by a field
+* `EXPORTER` export derived data from the multimedia data
+* `TRANSFORMER` transform the incoming retrievables to outgoing retrievables, possibly filtering them
+
+The base structure of an _ingestion operator_ is as follows:
+
+```json
+{
+  "type": "<type>",
+  "<addressKey>":"<provider>"
+}
+```
+
+Where the `<type>` represents one of the above introduced types, `<addressKey>` is one of `factory` (enumerator, decoder, transformer), `fieldName` (extractor), or `exporterName` (exporter).
+Some operators do have additional key-value configuration.
+
+See [Ingestion Operator Overview](Ingestion-Operator-Overview) for further information on concrete implementations.
+
+### Enumerator
+
+The _enumerator_ emits elements based on its configuration.
+
+```json
+{
+  "type":"ENUMERATOR",
+  "factory":"FactoryClass",
+  "mediaTypes":["<mt1>", "<mt2>"]
+}
+```
+
+Where `<mt1>` and `<mt2>` stand for one of the following `mediaTypes`: `IMAGE` (images), `VIDEO` (videos), `AUDIO` (audio), `MESH` (3d objects).
+
+### Decoder
+
+The _decoder_ decodes
+
+### Extractor
+
+### Exporter
+
+### Tansformer
+
 # Retrieval
