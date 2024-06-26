@@ -33,7 +33,7 @@ as three-element vectors (R,G,B).
 During retrieval time, the query consists of a single three-element vector (R,G,B) and a **Nearest Neighbour Search** (NNS) is performed on those average colour vectors. The distance then is converted to a similarity score `s` on the interval $$s \in [0,1]$$ for all items in the database.
 
 
-### Furhter Reading
+### Further Reading
 
 * Basics: [Wikipedia](https://en.wikipedia.org/wiki/Multimedia_information_retrieval)
 * Research: [vitrivr](https://vitrivr.org/research.html)
@@ -114,7 +114,26 @@ _Note: In technical terms, each field has to be backed by an `Analyser`, whose o
 
 A note about fields in vitrivr-engine: Due to its highly modular architecture, a handful of features to be used as fields are shipped with vitrivr-engine. The toy example is the `AverageColor`. Depending on use case, custom features can be added.
 
-See [analysier / field overview](Analyser-Overview)
+See [analysier / field overview](Analyser-Overview).
+
+## Exporter
+
+In constrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces **exports new, derived** data.
+
+```json
+{
+    "name": "uniqueName",
+    "factory": "FactoryClass",
+    "resolverName": "resolverName",
+    "paramters": {
+        "key": "value"
+    }
+}
+```
+
+## Resolver
+
+## Schema Configuration
 
 # Ingestion
 
