@@ -133,7 +133,81 @@ In constrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces
 
 ## Resolver
 
+A _resolver_ is responsible to resolve a physical ressource based on information present in a retrievable.
+
+```json
+{
+    "name": "uniqueName",
+    "factory": "FactoryClass",
+    "paramters": {
+        "key": "value"
+    }
+}
+```
+
 ## Schema Configuration
+
+The schema configuration is the foundation of vitrivr-engine and therefore required on startup.
+The configuration consists of blocks for the database connection (one), fields (many), exporters (many), and resolvers (many):
+
+```json
+{
+    "schemas": [
+        {
+            "name": "schema-name",
+            "connection": {
+                "database": "CottontailConnectionProvider",
+                "parameters": {
+                    "Host": "127.0.0.1",
+                    "port": "1865"
+                }
+            },
+            "fields": [
+                {
+                    "name": "my-field-1",
+                    "factory": "AnalyserFactory"
+                },
+                {
+                    "name": "my-other-field",
+                    "factory": "AnotherAnalyserFactory"
+                }
+            ],
+            "resolvers": {
+                "my-resolver": {
+                    "factory": "ResolverFactory",
+                    "parameters": {
+                        "key": "value"
+                    }
+                }
+            },
+            "exporters": [
+                {
+                    "name": "my-exporter",
+                    "factory": "ExporterFactory",
+                    "resolverName": "my-resolver",
+                    "parameters": {
+                        "key1": "value1",
+                        "key2": "value2"
+                    }
+                }
+            ],
+            "extractionPipelines": [
+                {
+                    "name": "my-video-pipeline",
+                    "path": "./videos.json"
+                },
+                {
+                    "name": "my-image-pipeline",
+                    "path": "./images.json"
+                }
+            ]
+        }
+    ]
+}
+```
+
+The newly introduces property `extractionPipelines` is a list of names ingestion pipelines and the path to the JSON file containing the pipeline configuration.
+This is useful, if pre-defined ingestion pipelines are to be used. However, there is also the possiblity to provide the pipeline configuration on-the-fly, which is why this property is optional.
 
 # Ingestion
 
