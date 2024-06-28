@@ -212,9 +212,11 @@ This is useful, if pre-defined ingestion pipelines are to be used. However, ther
 # Ingestion
 
 During ingestion, the multimedia data is analysed and features are extracted. 
-Ingestion in vitrivr-engine is based on a _ingestion pipeline_ definition, centered around so-called _operators_.
+Ingestion in vitrivr-engine is based on an _ingestion pipeline_ definition, centered around so-called _operators_.
 The previously introduced analysers are one kind of such operators, which extract feature(s) corresponding to their field.
 Other operators include the previously introduced exporters.
+
+Ingestion is schema-dependent and always directly linked to one specific schema.
 
 ## Ingestion Context
 
@@ -256,20 +258,96 @@ The _enumerator_ emits elements based on its configuration.
 {
   "type":"ENUMERATOR",
   "factory":"FactoryClass",
-  "mediaTypes":["<mt1>", "<mt2>"]
+  "mediaTypes":["<mt>"]
 }
 ```
 
-Where `<mt1>` and `<mt2>` stand for one of the following `mediaTypes`: `IMAGE` (images), `VIDEO` (videos), `AUDIO` (audio), `MESH` (3d objects).
+Where `<mt>` stands for one of the following `mediaTypes`: `IMAGE` (images), `VIDEO` (videos), `AUDIO` (audio), `MESH` (3d objects). An enumerator can emit multiple media types, if necessary.
 
 ### Decoder
 
-The _decoder_ decodes
+The _decoder_ segments the media data into _content_ and provides therefore the segmentation to work on.
+
+```json
+{
+  "type":"DECODER",
+  "factory":"FacotryClass"
+}
+```
 
 ### Extractor
 
+The _extractor_ is backed by a field. It analyses the media content and extracts the feature representation.
+
+```json
+{
+  "type":"EXTRACTOR",
+  "fieldName":"my-field"
+}
+```
+
+`my-field` must be a field name defined on the schema.
+
 ### Exporter
+
+An _exporter_ produces derived data, e.g. thumbnails from a video.
+
+```json
+{
+  "type":"EXPORTER",
+  "exporterName":"my-exporter"
+}
+```
+
+Where `my-exporter` is the name of an exporter defined on the schema.
 
 ### Tansformer
 
+In vitrivr-engine, a _trasformer_ consumes retrievables and emits them, not necessarily one-to-one.
+That means, there might be a filter transformer which filters retrievables on a property.
+
+```json
+{
+  "type":"TRANSFORMER",
+  "factory":"FactoryClass"
+}
+```
+
+## Ingestion Configuration
+
+An ingestion pipeline is stored as a JSON file. 
+For a simple example, see the [Getting Started](Getting-Started) guide's ingestion pipeline.
+For a more advanced example, see the [Example](Example) guide's ingestion pipeline.
+
 # Retrieval
+
+During _retrieval_ time, queries are sent to vitrivr-engine with the aim to retrieve information, based on previous ingestion.
+Centered around _retrieval operators_, vitrivr-engine comes with its own query language which consists of four core components:
+
+* The _inputs_ define the query payload
+* The _operations_ define the order of retrieval operators as a pipeline
+* The _query context_ provides, similar to the ingestion context, vital contextual information
+* The _output_ specifies which operation is returned
+
+Retrieval in vitrivr-engine is schema dependent and directly linked to one schema.
+
+## Retrieval Context
+
+Similar to the _ingestion context_, the _retrieval context_ consists of a `local` and `global` component.
+See [ingestion context](#ingestion-context) for more information.
+
+## Query Input
+
+Essentially the payload of the query, the _input_ is a typed, named component of a query.
+The types supported are:
+
+* `TEXT` for textual input
+* `IMAGE` for image input
+* `VECTOR` for vector input
+* `ID` to query for an ID
+* `BOOLEAN` for boolean input
+* `NUMERIC` for numerical input
+* `DATE` for datetime inputs
+
+See [Query Input Overview](Query-Input-Overview) for further information.
+
