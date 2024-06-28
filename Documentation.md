@@ -363,6 +363,18 @@ See [Query Operator Overview](Retrieval-Operator-Overview) for further informati
 
 ### Retriever Query Operator
 
+The _retriever_ operator retrieves retrievables from the storage layer based on its analyser's capacity.
+Retrievers are by definition backed by a field and hence, the semantics very much dependent on the field.
+
+```json
+{
+  "type":"RETRIEVER",
+  "field":"fieldname",
+  "input":"<inputname>"
+}
+```
+Where `fieldname` is the name of a field defined on the schema and `<inputname>` is the name of an input.
+
 ### Transformer Query Operator
 
 ### Aggregator Query Operator
