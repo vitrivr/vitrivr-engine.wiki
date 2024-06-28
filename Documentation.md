@@ -351,3 +351,18 @@ The types supported are:
 
 See [Query Input Overview](Query-Input-Overview) for further information.
 
+## Query Operators
+
+There are three types of query operators, which do have a certain similarity to the ingestion operators by design:
+
+* `RETRIEVER`s are the `EXTACTOR`s counterpart, backed by a field and perform retrieval
+* `TRANSFORMER`s transform the retrievables, similar to ingestion `TRANSFORMER`s
+* `AGGREGATOR`s aggregate multiple retrievables.
+
+See [Query Operator Overview](Retrieval-Operator-Overview) for further information.
+
+### Retriever Query Operator
+
+### Transformer Query Operator
+
+### Aggregator Query Operator
