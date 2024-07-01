@@ -495,7 +495,7 @@ See [Query Aggregator Overview](Query-Aggregator-Overview) for further informati
 The query configuration is provided as JSON.
 It consists of the following properties:
 
-* `context`    : The global and local [query context](#Query-Context)
+* `context`    : The global and local [query context](#Retrieval-Context)
 * `inputs`     : The [input payloads](#Query-Input)
 * `operations` : The [query operations](#Query-Operations)
 * `output`     : The operation name that is eventually emitted to the caller
