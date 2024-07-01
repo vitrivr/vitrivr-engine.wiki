@@ -497,7 +497,7 @@ It consists of the following properties:
 
 * `context`    : The global and local [query context](#Retrieval-Context)
 * `inputs`     : The [input payloads](#Query-Input)
-* `operations` : The [query operations](#Query-Operations)
+* `operations` : The [query operators](#Query-Operators), as named operations
 * `output`     : The operation name that is eventually emitted to the caller
 
 For a simple example, see the [Getting Started](Getting-Started) guide's query.
