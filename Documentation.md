@@ -445,7 +445,7 @@ Assuming the `input-with-comparsion` is defined as follows:
 ```json
 {
   "type":"NUMERICAL",
-  "value":"10000",
+  "data":"10000",
   "comparison":">="
 }
 ```
