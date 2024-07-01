@@ -361,7 +361,7 @@ It's properties are as follows:
 
 * `schema`    : The schema the ingestion operatos on
 * `context`   : The global and local [ingestion context](#Ingestion-Context)
-* `operators` : The [ingestion operators](#Ingestion-Operators)
+* `operators` : The [ingestion operators](#Ingestion-Operator)
 * `operations`: The [ingestion operations](#Ingestion-Operations)
 * `output`    : The [persistance operations](#Persistance)
 * `mergeType` : Optional [merge strategy](#Branching-and-Merging)
