@@ -27,7 +27,11 @@ We have split the documentation into several parts which we think will help you 
 
 ## Citation
 
-We kindly ask you to refer to the following paper in publications mentioning or employing vitrivr-engine.
+We kindly ask you to refer to one the following papers in publications mentioning or employing vitrivr-engine.
 
+Expansion with Boolean retrieval:
+> Loris Sauter, Ralph Gasser, Laura Rettig, Heiko Schuldt, and Luca Rossetto. 2024. General Purpose Multimedia Retrieval with vitrivr at LSC'24. In Proceedings of the 7th Annual ACM Workshop on the Lifelog Search Challenge (LSC '24). Association for Computing Machinery, New York, NY, USA, 47–52. https://doi.org/10.1145/3643489.3661120
+
+Introduction of vitrivr-engine:
 > Gasser, R., Arnold, R., Faber, F., Schuldt, H., Waltenspül, R., & Rossetto, L. (2024, January). A New Retrieval Engine for Vitrivr. In International Conference on Multimedia Modeling (pp. 324-331). Cham: Springer Nature Switzerland.
 [https://link.springer.com/chapter/10.1007/978-3-031-53302-0_28](https://link.springer.com/chapter/10.1007/978-3-031-53302-0_28)
