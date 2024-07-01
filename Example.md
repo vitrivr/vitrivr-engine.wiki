@@ -71,6 +71,24 @@ In the
 
 # The Schema
 
+Since we have images and videos with a rather diverse set of styles, we aim on extracting as much content-based information as possible.
+Therefore, we set the schema accordingly:
+
+```json
+
+```
+
+The schema _fields_ in detail:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `averagecolor`| Vector, length: 3 | The most basic feature for completeness sake |
+| `clip`| Vector, length: 512 | CLIP based dense embedding, enables textual, concept search |
+| `file`| Structural | Metadata for the file |
+| `whisper`| Textual | ASR: OpenAI whisper deep learning based subtitle analysis |
+| `ocr`| Textual | OCR: Text recogntion both for images and videos, however for videos only on key frames |
+| `dino`| Vector length 384 | DINO based dense embedding, predominantly for query-by-example |
+
 # The Ingestion
 
 # Retrieval
