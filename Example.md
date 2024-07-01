@@ -1,9 +1,76 @@
+This is a full-scale example on how to use vitrivr-engine to index a collection of images and videos and serves as a starting point for advanced users of vitrivr-engine.
+Previous knowledge about multimedia retrieval and vitrivr-engine are beneficial, however the aim of this example is such that even novices can use vitrivr-engine only with this tutorial.
+
 # Goals
 
+This is a tutorial / example on how to use vitrivr-engine for _users_, e.g. people with a multimedia collection aiming on indexing it.
+There are three goals of this tutorial:
+
+1. A quick reference for vitrivr-engine ingestion and retrieval
+2. Thoughts and design choices for schema, ingestion and retrieval
+3. Real-world example, in contrast to other documentation in this wiki, which is more abstract
+
+# Why vitrivr-engine
+
+Having a multimedia collection, (videos and images for the sake of this tutorial) is great, however the means to explore / search within (large) collections are still rather limited. With vitrivr-engine, a general purpose content-based multimedia retrieval engine, ingestion (i.e. analysing the _content_ and storing this information for efficient use) and retrieval (i.e. using the previously gathered information to find items of the collection) may improve the understanding / usability of the collection.
+
 # Prerequisites
+
+Not a requirement, however reading and following the [Getting Started guide](Getting-Started) is beneficial.
+Additionally, reading the introduction of the [Documentation](Documentation) wiki page is also helpful.
+
+Technical requirements are as follows:
+
+* JDK 21 or higher, e.g. [OpenJDK](https://openjdk.org/)
+* [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
+* The [example collection](https://download.dbis.unibas.ch/vitrivr/example-collection.tar.gz) consisting of CC-0 videos and images. This is arguably a small collection and a real-world multimedia collection would be significantly larger.
+
+## Setup
+
+In case no [release](https://github.com/vitrivr/vitrivr-engine/releases) exists, then _building_ vitrivr-engine is required.
+
+1. Start [CottontailDB](https://github.com/vitrivr/cottontaildb?tab=readme-ov-file#building-and-starting-cottontail-db) on the default port `1865`
+2. Build vitrivr-engine (from the root of the [repository](https://github.com/vitrivr/vitrivr-engine)):
+Unix:
+```sh
+./gradlew distZip
+```
+Windows:
+```ps
+.\gradlew.bat distZip
+```
+3. Unzip the distribution, e.g. `unzip -d ../instance/ vitrivr-engine-module-server/build/distribution/vitrivr-engine-server-0.0.1-SNAPSHOT.zip`
+4. Prepare the media data into a folder called `example/media`
+
+By now, you should have the following folder structure:
+```
++ vitrivr-engine/
+|
++ instance/
+  |
+  + vitrivr-engine-server-0.0.1-SNAPSHOT/
+    |
+    + bin/
+    |
+    + lib/
++ example/
+  |
+  + media/
+    |
+    + images/
+    |
+    + videos/
+    |
+    - README.md
+|
++ cottontaildb/
+```
+
+The `cottontaildb` folder is optional and might contain either the DBMS or the repository. We will not delve deeper into the cottontail setup.
+In the
 
 # The Schema
 
 # The Ingestion
 
-# Queries
+# Retrieval
