@@ -313,9 +313,59 @@ That means, there might be a filter transformer which filters retrievables on a 
 }
 ```
 
+## Ingestion Operations
+
+In the _ingestion configuration_, a the _operations_ define the ingestion operator pipeline / directed graph.
+An operation is a named node in the graph:
+
+```json
+"operation-name": {
+    "operator":"operator-name",
+    "inputs": ["<input-stages>"],
+    "merge":"<merge-stragety>"
+  }
+```
+`operator-name` and `<input-stages>` must reference a previously defined operator, as well as other existing operations.
+`<merge-strategy>` must be one of `MERGE`, `COMBINE` or `CONCAT`, see [below](#Branching-and-Merging)
+
+The `inputs` and `merge` properties are optional with the following rules:
+
+* if the `operator-name` references an _enumerator_, then no _inputs_ are expected, as the _enumerator_ is the start node of the pipeline graph
+* if there is more than one element in the `inputs` list, then the `merge` property is required.
+
+### Branching and Merging
+
+By defining the operations accordingly, there are two thing that can happen implicitly.
+
+**Branching**: If an `operations` is used as input for multiple other `operations`, this results in a branching. This is handled automatically by wrapping the associated `Operator` in a `BroadcastOperator`.
+
+**Merging**: If an `operation` has multiple inputs, this results in a merging, which combines multiple flows of `Retrievable`s into a single flow. The merging strategy (`MergeType`) must be specified explicitly in the `operation`.
+
+Currently, `vitrivr-engine` supports three type of merging strategies:
+
+
+* `MERGE`   : Merges the `Retrievable`s from the input operations in order the arrive. No deduplication and ordering is performed. 
+* `COMBINE` : Merges `Retrievable`s from the input operations and emits a `Retrievable`, once it was received on every input.      
+* `CONCAT`  : Collects `Retrievable`s from the incoming flows in order of occurence, i.e., operation 1, then operation 2 etc.      
+
+### Persistance
+
+In order to persist the results of the ingestion, an operation (or multiple ones) have to be specified in the special `output` proprety of the ingestion configuration.
+If multiple operations are specified as output, then additionally, a `mergeType` has to be defined, see [merging](#Branching-and-Merging).
+
 ## Ingestion Configuration
 
 An ingestion pipeline is stored as a JSON file. 
+
+It's properties are as follows:
+
+* `schema`    : The schema the ingestion operatos on
+* `context`   : The global and local [ingestion context](#Ingestion-Context)
+* `operators` : The [ingestion operators](#Ingestion-Operators)
+* `operations`: The [ingestion operations](#Ingestion-Operations)
+* `output`    : The [persistance operations](#Persistance)
+* `mergeType` : Optional [merge strategy](#Branching-and-Merging)
+
 For a simple example, see the [Getting Started](Getting-Started) guide's ingestion pipeline.
 For a more advanced example, see the [Example](Example) guide's ingestion pipeline.
 
@@ -375,6 +425,80 @@ Retrievers are by definition backed by a field and hence, the semantics very muc
 ```
 Where `fieldname` is the name of a field defined on the schema and `<inputname>` is the name of an input.
 
+Retrievers may have additional properties set in the local or global query context.
+
+#### Simple Boolean Query
+
+A special notation for `StructDescriptor`s (see [Analyser Overview](Analyser-Overview)) is in place to formulate simple Boolean queries.
+Given an input with a `comparison` specified, the dot (`.`) notation as in the following example results in a simple Boolean query on the subfield:
+
+```json
+{
+  "type":"RETRIEVER",
+  "field":"fieldname.subfieldname"
+  "intput":"input-with-comparison"
+}
+```
+
+Assuming the `input-with-comparsion` is defined as follows:
+
+```json
+{
+  "type":"NUMERICAL",
+  "value":"10000",
+  "comparison":">="
+}
+```
+
+And given that `fieldname.subfieldname` is numerical (e.g. the `FileSourceMetadata`.`size` subfield), the simple Boolean query reads as
+
+> Give me retrievables of fieldname where the subfield's value is larger or equal than 10000
+
+
 ### Transformer Query Operator
 
+The _transformer_ operator takes retrievables, processes them and emits retrievables again. This is not necessarily a one-to-one operation.
+Common transformations include, among others, the expansion of relationships as well as the lookup of certain (sub)fields.
+
+```json
+{
+  "type":"TRANSFORMER",
+  "transformerName":"TransformerClass"
+  "input":"<input-stage>"
+}
+```
+
+Transformers may have additional properties set in the global or local context.
+
+See [Query Transformer Overview](Query-Transformer-Overview) for further information.
+
 ### Aggregator Query Operator
+
+The _aggregator_ operator aggregates incoming retrievables based on its aggregation strategy, inherent to the aggregator.
+
+```json
+{
+  "type":"AGGREGATOR",
+  "aggregatorName":"AggregatorClass",
+  "inputs":["<input-operations>"]
+}
+```
+
+Where the `<input-operations>` are previously defined operations.
+
+Aggregators may have additional properties set in the global or local context.
+
+See [Query Aggregator Overview](Query-Aggregator-Overview) for further information.
+
+## Query Configuration
+
+The query configuration is provided as JSON.
+It consists of the following properties:
+
+* `context`    : The global and local [query context](#Query-Context)
+* `inputs`     : The [input payloads](#Query-Input)
+* `operations` : The [query operations](#Query-Operations)
+* `output`     : The operation name that is eventually emitted to the caller
+
+For a simple example, see the [Getting Started](Getting-Started) guide's query.
+For a more advanced example, see the [Example](Example) guide's query.
