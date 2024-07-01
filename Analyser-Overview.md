@@ -6,9 +6,11 @@ All descriptors, regardless of analyser do have two sub-fields (in this order): 
 
 Analysers from the [core module](https://github.com/vitrivr/vitrivr-engine/vitrivr-engine-core/src/main/kotlin/org/vitrivr/engine/core/features/).
 
-## Exif Metadata
+## Exif Metadata (`StructDescriptor`)
 
 **Analyser Name**: `ExifMetadata`
+
+**Base Descriptor:** `StructDescriptor`
 
 The Exif Metadata analyser is capable of reading  exif metadata.
 
@@ -39,6 +41,8 @@ For extraction, the exif UserComment of images might look like this:
 
 **Analyser Name:** `FileSourceMetadata`
 
+**Base Descriptor:** `StructDescriptor`
+
 Provides the path of the source file, as well as its size.
 
 **Sub-Fields**:
@@ -66,6 +70,8 @@ Provides basic metadata of the video file, such as width and height (in pixels),
 ## Temporal Metadata
 
 **Analyser Name:** `TemporalMetadata`
+
+**Base Descriptor:** `StructDescriptor`
 
 Provides temporal information (e.g. of the segment)
 
