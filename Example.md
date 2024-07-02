@@ -88,6 +88,8 @@ The schema _fields_ in detail:
 | `whisper`| Textual | ASR: OpenAI whisper deep learning based subtitle analysis | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
 | `ocr`| Textual | OCR: Text recogntion both for images and videos, however for videos only on key frames | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
 | `dino`| Vector length 384 | DINO based dense embedding, predominantly for query-by-example | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `time`| Structural| Temporal metadata for time-based media (e.g. video, audio) | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+| `video`| Structural | Metadata for videos, e.g. resolution, FPS, ... | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
 
 The [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) module depends on the [feature extraction server](https://github.com/vitrivr/feature-extraction-server), a micro service for extraction and queries using pre-trained deep learning models.
 There is a [list](https://github.com/vitrivr/feature-extraction-server?tab=readme-ov-file#tasks) of available tasks and the [README](https://github.com/vitrivr/feature-extraction-server/blob/main/README.md) explains the setup.
@@ -152,7 +154,15 @@ This is the schema we use:
             "host": "http://127.0.0.1:8888/",
             "model": "tesseract"
           }
-        }
+        },
+        {
+          "name": "time",
+          "factory": "TemporalMetadata"
+        },
+        {
+          "name": "video",
+          "factory": "VideoSourceMetadata"
+        },
       ],
       "resolvers": {
         "disk": {
@@ -181,5 +191,16 @@ This is the schema we use:
 ```
 
 # The Ingestion
+
+To simplify the pipelines, it is beneficial to separate them based on media type.
+In this tutorial's collection, we do have images and videos, therefore we have two separate ones.
+Even with a shared schema, not all media types can be analysed for all the fields we have defined.
+For instance, there is no audio attached to images and therefore, we won't extract ASR from images.
+
+## Image Pipeline
+
+
+
+## Video Pipeline
 
 # Retrieval
