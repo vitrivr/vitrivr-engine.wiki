@@ -80,14 +80,105 @@ Therefore, we set the schema accordingly:
 
 The schema _fields_ in detail:
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `averagecolor`| Vector, length: 3 | The most basic feature for completeness sake |
-| `clip`| Vector, length: 512 | CLIP based dense embedding, enables textual, concept search |
-| `file`| Structural | Metadata for the file |
-| `whisper`| Textual | ASR: OpenAI whisper deep learning based subtitle analysis |
-| `ocr`| Textual | OCR: Text recogntion both for images and videos, however for videos only on key frames |
-| `dino`| Vector length 384 | DINO based dense embedding, predominantly for query-by-example |
+| Field | Type | Description | Module |
+|-------|------|-------------|------|
+| `averagecolor`| Vector, length: 3 | The most basic feature for completeness sake | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+| `clip`| Vector, length: 512 | CLIP based dense embedding, enables textual, concept search | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `file`| Structural | Metadata for the file | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+| `whisper`| Textual | ASR: OpenAI whisper deep learning based subtitle analysis | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `ocr`| Textual | OCR: Text recogntion both for images and videos, however for videos only on key frames | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `dino`| Vector length 384 | DINO based dense embedding, predominantly for query-by-example | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+
+The [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) module depends on the [feature extraction server](https://github.com/vitrivr/feature-extraction-server), a micro service for extraction and queries using pre-trained deep learning models.
+There is a [list](https://github.com/vitrivr/feature-extraction-server?tab=readme-ov-file#tasks) of available tasks and the [README](https://github.com/vitrivr/feature-extraction-server/blob/main/README.md) explains the setup.
+
+For the sake of this tutorial, we assume that there is a FES instance running on the same machine, available under the host `http://127.0.0.1:8888` (which should be the default port, following the instructions of FES).
+
+## Schema Configuration
+
+This is the schema we use:
+
+```json
+{
+  "schemas": [
+    {
+      "name": "example",
+      "connection": {
+        "database": "CottontailConnectionProvider",
+        "parameters": {
+          "Host": "127.0.0.1",
+          "port": "1865"
+        }
+      },
+      "fields": [
+        {
+          "name": "averagecolor",
+          "factory": "AverageColor"
+        },
+        {
+          "name": "file",
+          "factory": "FileSourceMetadata"
+        },
+        {
+          "name": "clip",
+          "factory": "DenseEmbedding",
+          "parameters": {
+            "host": "http://127.0.0.1:8888",
+            "model": "open-clip-vit-b32",
+            "length":"512"
+          }
+        },
+        {
+          "name": "dino",
+          "factory": "DenseEmbedding",
+          "parameters": {
+            "host": "http://127.0.0.1:8888/",
+            "model": "dino-v2-vits14",
+            "length":"384"
+          }
+        },
+        {
+          "name": "whisper",
+          "factory": "ASR",
+          "parameters": {
+            "host": "http://127.0.0.1:8888/",
+            "model": "whisper"
+          }
+        },
+        {
+          "name": "ocr",
+          "factory": "OCR",
+          "parameters": {
+            "host": "http://127.0.0.1:8888/",
+            "model": "tesseract"
+          }
+        }
+      ],
+      "resolvers": {
+        "disk": {
+          "factory": "DiskResolver",
+          "parameters": {
+            "location": "./example/thumbs"
+          }
+        }
+      },
+      "exporters": [
+        {
+          "name": "thumbnail",
+          "factory": "ThumbnailExporter",
+          "resolverName": "disk",
+          "parameters": {
+            "maxSideResolution": "300",
+            "mimeType": "JPG"
+          }
+        }
+      ],
+      "extractionPipelines": []
+    }
+  ]
+}
+
+```
 
 # The Ingestion
 
