@@ -195,11 +195,43 @@ This is the schema we use:
 To simplify the pipelines, it is beneficial to separate them based on media type.
 In this tutorial's collection, we do have images and videos, therefore we have two separate ones.
 Even with a shared schema, not all media types can be analysed for all the fields we have defined.
-For instance, there is no audio attached to images and therefore, we won't extract ASR from images.
+For instance, there is no audio attached to images and therefore, we won't extract ASR from them.
 
 ## Image Pipeline
+The basic idea behind the image pipeline is the assumption, that the microservice, FES (feature-extraction-server), for CLIP, OCR, and DINO can handle multiple requests, which may take some time. In the meantime, vitrivr-engine can extract metadata information.
 
+```mermaid
+%%{
+  init: {
+    'theme': 'base',
+    'themeVariables': {
+      'primaryColor': '#2D373C',
+      'primaryTextColor': '#D2EBE9',
+      'primaryBorderColor': '#A5D7D2',
+      'lineColor': '#D20537',
+      'secondaryColor': '#2D373C',
+      'edgeLabelBackground': '#000'
+    }
+  }
+}%%
+flowchart LR
 
+direction LR
+ e[enumerator] --> d[decoder]
+ d --> a[averagecolor]
+ d --> c[clip]
+ d --> i[dino]
+ d --> o[ocr]
+ d --> t[thumbails]
+ t --> f[filter]
+ a --> f[filter]
+ f -->|combine| m[file]
+ m --> p[persistance]
+ c --> p
+ i --> p
+ o --> p
+
+```
 
 ## Video Pipeline
 
