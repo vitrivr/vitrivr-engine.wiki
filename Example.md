@@ -217,7 +217,7 @@ The basic idea behind the image pipeline is the assumption, that the microservic
 flowchart LR
 
 direction LR
- e[enumerator] --> d[decoder]
+ s[ ] --> e[enumerator] --> d[decoder]
  d --> a[averagecolor]
  d --> c[clip]
  d --> i[dino]
@@ -230,7 +230,10 @@ direction LR
  c --> p
  i --> p
  o --> p
- p -->|combine| q[end]
+ p -->|combine| q[ ]
+
+ style q fill:#0000,stroke:#0000,stroke-width:0px
+ style s fill:#0000,stroke:#0000,stroke-width:0px
 
 ```
 
