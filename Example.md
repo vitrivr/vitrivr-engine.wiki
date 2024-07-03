@@ -230,7 +230,7 @@ direction LR
  c --> p
  i --> p
  o --> p
- p -->|combine|
+ p -->|combine| q[end]
 
 ```
 
