@@ -198,6 +198,7 @@ Even with a shared schema, not all media types can be analysed for all the field
 For instance, there is no audio attached to images and therefore, we won't extract ASR from them.
 
 ## Image Pipeline
+
 The basic idea behind the image pipeline is the assumption, that the microservice, FES (feature-extraction-server), for CLIP, OCR, and DINO can handle multiple requests, which may take some time. In the meantime, vitrivr-engine can extract metadata information.
 
 ```mermaid
@@ -222,7 +223,7 @@ direction LR
  d --> c[clip]
  d --> i[dino]
  d --> o[ocr]
- d --> t[thumbails]
+ d --> t[thumbail]
  t --> f[filter]
  a --> f[filter]
  f -->|combine| m[file]
@@ -237,11 +238,142 @@ direction LR
 
 ```
 
+### Image Pipeline Configuration
+
+Store the pipeline as configuration JSON file under `example/image-pipeline.json`.
+
+```json
+{
+  "schema": "example",
+  "context": {
+    "contentFactory": "InMemoryContentFactory",
+    "resolverName":"disk",
+    "local": {
+      "enumerator": {
+        "path": "./example/media/",
+        "depth": "3"
+      },
+      "filter": {
+        "type": "SOURCE:IMAGE"
+      }
+    }
+  },
+  "operators": {
+    "enumerator": {
+      "type": "ENUMERATOR",
+      "factory": "FileSystemEnumerator",
+      "mediaTypes": ["IMAGE"]
+    },
+    "decoder": {
+      "type": "DECODER",
+      "factory": "ImageDecoder"
+    },
+    "averagecolor": {
+      "type": "EXTRACTOR",
+      "fieldName": "averagecolor"
+    },
+    "clip": {
+      "type": "EXTRACTOR",
+      "fieldName": "clip"
+    },
+    "dino": {
+      "type": "EXTRACTOR",
+      "fieldName": "dino"
+    },
+    "ocr": {
+      "type": "EXTRACTOR",
+      "fieldName": "ocr"
+    },
+    "meta-file": {
+      "type": "EXTRACTOR",
+      "fieldName": "file"
+    },
+    "meta-video": {
+      "type": "EXTRACTOR",
+      "fieldName": "video"
+    },
+    "meta-time": {
+      "type": "EXTRACTOR",
+      "fieldName": "time"
+    },
+    "thumbnail": {
+      "type": "EXPORTER",
+      "exporterName": "thumbnail"
+    },
+    "filter": {
+      "type": "TRANSFORMER",
+      "factory": "TypeFilterTransformer"
+    }
+  },
+  "operations": {
+    "stage-0-0": {"operator": "enumerator"},
+    "stage-1-0": {"operator": "decoder","inputs": ["stage-0-0"]},
+    "stage-2-0": {"operator": "clip","inputs": ["stage-1-0"]},
+    "stage-2-1": {"operator": "dino","inputs": ["stage-1-0"]},
+    "stage-2-2": {"operator": "ocr","inputs": ["stage-1-0"]},
+    "stage-2-3": {"operator": "averagecolor","inputs": ["stage-1-0"]},
+    "stage-2-4": {"operator": "thumbnail","inputs": ["stage-1-0"]},
+    "stage-3-0": {"operator": "filter","inputs": ["stage-2-3","stage-2-4"], "merge": "COMBINE"},
+    "stage-4-0": {"operator": "meta-file", "inputs": ["stage-3-0"]}
+  },
+  "output": [
+    "stage-2-0",
+    "stage-2-1",
+    "stage-2-2",
+    "stage-2-3",
+    "stage-4-0"
+  ],
+  "mergeType": "COMBINE"
+}
+```
+
 ## Video Pipeline
+
+Similar to the image pipeline, again we leverage that the microservice (Feature Extraction Server) can extract on multiple analysers simulatneously.
+The video pipeline is slightly longe, as we want more metadata and ASR.
+
+```mermaid
+%%{
+  init: {
+    'theme': 'base',
+    'themeVariables': {
+      'primaryColor': '#2D373C',
+      'primaryTextColor': '#D2EBE9',
+      'primaryBorderColor': '#A5D7D2',
+      'lineColor': '#D20537',
+      'secondaryColor': '#2D373C',
+      'edgeLabelBackground': '#0000'
+    }
+  }
+}%%
+flowchart LR
+
+direction LR
+ s[ ] --> e[enumerator] --> d[decoder] --> l[selector]
+ l --> a[averagecolor]
+ l --> c[clip]
+ l --> i[dino]
+ l --> o[ocr]
+ l --> t[thumbail]
+ l --> w[whisper]
+ t --> f[filter]
+ a --> f[filter]
+ f -->|combine| m[file] --> v[video] --> y[time]
+ y --> p[persistance]
+ c --> p
+ i --> p
+ o --> p
+ w --> p
+ p -->|combine| q[ ]
+
+ style q fill:#0000,stroke:#0000,stroke-width:0px
+ style s fill:#0000,stroke:#0000,stroke-width:0px
+
+```
 
 ### Video Pipeline Configuration
 
-Store the pipeline as configuration JSON file under `example/videp-pipeline.json`.
+Store the pipeline as configuration JSON file under `example/video-pipeline.json`.
 
 ```json
 {
@@ -342,6 +474,7 @@ Store the pipeline as configuration JSON file under `example/videp-pipeline.json
   "mergeType": "COMBINE"
 }
 ```
+Note the `timeWindowMs` `decoder` context propety, which is set to 30s - half a minute - for this particular setup.
 
 ## Running the Ingestion
 
