@@ -14,7 +14,7 @@ All input datas have in common, that the general JSON representation looks as fo
 See below for the individual placeholders.
 The `comparison` property is optional.
 
-⚠️**NOTE: The _ID input data_ has no `data` property, but an `id` property!**⚠️
+⚠️ **NOTE: The _ID input data_ has no `data` property, but an `id` property!** ⚠️
 
 ## Input Types
 
