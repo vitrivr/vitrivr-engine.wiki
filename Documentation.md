@@ -507,7 +507,7 @@ Common transformations include, among others, the expansion of relationships as 
 
 Transformers may have additional properties set in the global or local context.
 
-See [Query Transformer Overview](Query-Transformer-Overview) for further information.
+See [Query Transformer Overview](Retrieval-Operator-Overview#transformers) for further information.
 
 ### Aggregator Query Operator
 
@@ -525,7 +525,7 @@ Where the `<input-operations>` are previously defined operations.
 
 Aggregators may have additional properties set in the global or local context.
 
-See [Query Aggregator Overview](Query-Aggregator-Overview) for further information.
+See [Query Aggregator Overview](Retrieval-Operator-Overview#aggregators) for further information.
 
 ## Query Configuration
 
