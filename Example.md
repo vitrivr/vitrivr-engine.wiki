@@ -239,4 +239,151 @@ direction LR
 
 ## Video Pipeline
 
+### Video Pipeline Configuration
+
+Store the pipeline as configuration JSON file under `example/videp-pipeline.json`.
+
+```json
+{
+  "schema": "example",
+  "context": {
+    "contentFactory": "InMemoryContentFactory",
+    "resolverName":"disk",
+    "local": {
+      "enumerator": {
+        "path": "./example/media/",
+        "depth": "3"
+      },
+      "decoder": {
+        "timeWindowMs": "30_000"
+      },
+      "filter": {
+        "type": "SOURCE:VIDEO"
+      }
+    }
+  },
+  "operators": {
+    "enumerator": {
+      "type": "ENUMERATOR",
+      "factory": "FileSystemEnumerator",
+      "mediaTypes": ["VIDEO"]
+    },
+    "decoder": {
+      "type": "DECODER",
+      "factory": "VideoDecoder"
+    },
+    "selector": {
+      "type": "TRANSFORMER",
+      "factory": "LastContentAggregator"
+    },
+    "averagecolor": {
+      "type": "EXTRACTOR",
+      "fieldName": "averagecolor"
+    },
+    "clip": {
+      "type": "EXTRACTOR",
+      "fieldName": "clip"
+    },
+    "dino": {
+      "type": "EXTRACTOR",
+      "fieldName": "dino"
+    },
+    "whisper": {
+      "type": "EXTRACTOR",
+      "fieldName": "whisper"
+    },
+    "ocr": {
+      "type": "EXTRACTOR",
+      "fieldName": "ocr"
+    },
+    "meta-file": {
+      "type": "EXTRACTOR",
+      "fieldName": "file"
+    },
+    "meta-video": {
+      "type": "EXTRACTOR",
+      "fieldName": "video"
+    },
+    "meta-time": {
+      "type": "EXTRACTOR",
+      "fieldName": "time"
+    },
+    "thumbnail": {
+      "type": "EXPORTER",
+      "exporterName": "thumbnail"
+    },
+    "filter": {
+      "type": "TRANSFORMER",
+      "factory": "TypeFilterTransformer"
+    }
+  },
+  "operations": {
+    "stage-0-0": {"operator": "enumerator"},
+    "stage-1-0": {"operator": "decoder","inputs": ["stage-0-0"]},
+    "stage-2-0": {"operator": "selector","inputs": ["stage-1-0"]},
+    "stage-3-0": {"operator": "clip","inputs": ["stage-2-0"]},
+    "stage-3-1": {"operator": "dino","inputs": ["stage-2-0"]},
+    "stage-3-2": {"operator": "whisper","inputs": ["stage-2-0"]},
+    "stage-3-3": {"operator": "ocr","inputs": ["stage-2-0"]},
+    "stage-3-4": {"operator": "averagecolor","inputs": ["stage-2-0"]},
+    "stage-3-5": {"operator": "thumbnail","inputs": ["stage-2-0"]},
+    "stage-4-0": {"operator": "filter","inputs": ["stage-3-5","stage-3-4"], "merge": "COMBINE"},
+    "stage-5-0": {"operator": "meta-file", "inputs": ["stage-4-0"]},
+    "stage-6-0": {"operator": "meta-video", "inputs": ["stage-5-0"]},
+    "stage-7-0": {"operator": "meta-time", "inputs": ["stage-6-0"]}
+  },
+  "output": [
+    "stage-3-0",
+    "stage-3-1",
+    "stage-3-2",
+    "stage-3-3",
+    "stage-7-0"
+  ],
+  "mergeType": "COMBINE"
+}
+```
+
+## Running the Ingestion
+
+We run the ingestion using the shipped CLI
+
+### Start vitrivr-engine
+
+Let's start the CLI using the previously built executable, this also works from an IDE (be careful to select the Main from the vitrivr-engine-server module!) or directly with the JAR.
+
+```bash
+./instance/vitrivr-engine-server-0.0.1-SNAPSHOT/bin/vitrivr-engine-server ./example/schema.json
+```
+### Initialise Storage Layer
+
+Before the start of the ingestion, it is essential that we prepare the database, essentially implementing the schema.
+
+Using the CLI, we call the schema's `init` command.
+
+```
+v> example init
+```
+
+Since our schema is named `example` the command is as above. In case you renamed the schema, please use the template `<schema> init`.
+
+### Start the Ingestion
+
+Ingestion jobs are schema-dependent and therefore, the command is similar to the init as before:
+
+```
+v> example extract -c ./example/image-pipeline.json
+```
+
+It is good practice to wait until a job has finished. With the default settings, there are a lot of log statements printed continiously to the console.
+As a rule of thumb, if the logs have stopped popping up every now and so often, the ingestion has finished (wether successfully or not, should be written by the log).
+
+```
+v> example extract -c ./example/video-pipeline.json
+```
+
+We provide with the `-c` option the path to the pipeline we created earlier.
+It is important to note, that these relative paths work due to the setup.
+In addition, please be aware that any path in any configuration file is relative to the the working directory by default.
+If you followed this tutorial, this shouldn't be a problem. Another solution to not run into issues is to always use absolute paths.
+
 # Retrieval
