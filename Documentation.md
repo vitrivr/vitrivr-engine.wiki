@@ -225,6 +225,43 @@ Specifically, there is a `global` and a `local` context.
 The former provides key-value pairs for operators of the pipeline, while the latter provides key-value pairs
 to specific operators based on their name. More so, the local context may override the global one (e.g. if there is a global `"limit":"100"` key-value pair and a certain local context provides a `"limit":"50"` key-value pair for one operator, this operator will have a `limit` of `50`, in case it supports a limit.
 
+The _ingestion context_ additionally has two essential properties, `contentFactory` and `resovlerName`:
+
+### Content Factory
+
+The _ingestion context_ also includes a mandatory property, `contentFactory`, which requires the name of a `ContentFactoriesFactory` class.
+The purpose of this factory is to produce `ContentFactory`s, which in turn produce `Content` - vitrivr-engine's representation of the media.
+
+vitrivr-engine provides two such factories:
+
+| Class | Description | Local Context Properties |
+|-------|-------------|--------------------------|
+|`InMemoryContentFactory`| Produces content and stores it in-memory, which works fine for small datasets. | |
+|`CachedContentFactory`| Produces content and caches the contents on disk. Designed for large datasets with large individual items (e.g. long high-res videos. | `content.location`: The path location for the cache, defaults to a temporary directory called `vitrivr-cache` |
+
+The `content.location` local context property notation should be read as:
+
+```json
+{
+  "context":{
+    "contentFactory":"CachedContentFactory",
+    "resolverName":"<resolver-name>",
+    "local":{
+      "content":{
+        "location":"<path-to-cache>"
+      }
+    }
+  }
+}
+```
+
+Fill in the placeholders `<resolver-name>` and `<path-to-cache>` as necessary.
+
+### Resolver Name
+
+Another special ingestion context property is the `resolverName` property, which has to reference a resolver defined on the schema.
+The reason being that certain components may produce data which is relevant for retrieval and ingestion and the shared resolver ensures a common path.
+
 ## Ingestion Operator
 
 The _ingestion operator_ is first _defined_ and then _used_ as one component within a pipeline.
