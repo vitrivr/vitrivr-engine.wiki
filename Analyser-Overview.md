@@ -136,20 +136,18 @@ Requires a running FES instance.
 
 **Value:**
 
-_A `StructDescriptor` has subfields an no value._
+_Value depends on concrete analyser_
 
 **Sub-Fields**:
-| Sub-Field | Description |  Type  |
-|-----------|-------------|--------|
-| `width`    | The width in pixels |`Int`|
-| `height`    | The height in pixels |`Int`  |
-| `fps`    | The video's frames per second |`Double`  |
-| `channels`    | The video's channels |`Int`  |
-| `sampleRate`    | The sample rate |`Int`  |
-| `sampleSize`    | The sample size|`Int`  |
+
+_none_
 
 **Local Context Properties:**
 
-_none_
+| Property | Description |
+|----------|-------------|
+| `host`   | The host of the Feature Extraction Server microservice, including the protocol (which is either `http://` or `https://`) |
+| `model`  | The name of the model to be used (optional, as there are default models defined). |
+| `length`   | For vector based analysers mandatory, specifying their length. |
 
 # M3D Module
