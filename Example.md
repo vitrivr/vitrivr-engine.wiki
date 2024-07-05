@@ -355,7 +355,7 @@ direction LR
  l --> i[dino]
  l --> o[ocr]
  l --> t[thumbail]
- l --> w[whisper]
+ d --> w[whisper]
  t --> f[filter]
  a --> f[filter]
  f -->|combine| m[file] --> v[video] --> y[time]
@@ -455,7 +455,7 @@ Store the pipeline as configuration JSON file under `example/video-pipeline.json
     "stage-2-0": {"operator": "selector","inputs": ["stage-1-0"]},
     "stage-3-0": {"operator": "clip","inputs": ["stage-2-0"]},
     "stage-3-1": {"operator": "dino","inputs": ["stage-2-0"]},
-    "stage-3-2": {"operator": "whisper","inputs": ["stage-2-0"]},
+    "stage-3-2": {"operator": "whisper","inputs": ["stage-1-0"]},
     "stage-3-3": {"operator": "ocr","inputs": ["stage-2-0"]},
     "stage-3-4": {"operator": "averagecolor","inputs": ["stage-2-0"]},
     "stage-3-5": {"operator": "thumbnail","inputs": ["stage-2-0"]},
