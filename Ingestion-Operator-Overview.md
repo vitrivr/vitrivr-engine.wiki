@@ -23,6 +23,24 @@ The `FileSystemEnumerator` emits retrievables based on the file system, specific
 |----------|-------------|
 | `path`   | The path (relative to the working directory) to start the file tree walk from |
 | `depth`  | The depth the tree walk should go, e.g. `1` means one level deeper than current working directory, `2` means two, etc. |
+| `skip`   | How many items of the walk should be skipped from the start. |
+| `limit`   | How many items the walk should have, after skipping. |
+
+### `MemoryControlledFileSystemEnumerator`
+
+**Factory Class:** `MemoryControlledFileSystemEnumerator`
+
+The `MemoryControlledFileSystemEnumerator` emits retrievables based on the file system, specifically based on a location.
+In contrast to the `FileSystemEnumerator` this enumerator is memory aware and paces the emission based on available memory and a heuristic to not over-load the available memory.
+
+**Local Ingestion Context Properties:**
+
+| Property | Description |
+|----------|-------------|
+| `path`   | The path (relative to the working directory) to start the file tree walk from |
+| `depth`  | The depth the tree walk should go, e.g. `1` means one level deeper than current working directory, `2` means two, etc. |
+| `skip`   | How many items of the walk should be skipped from the start. |
+| `limit`   | How many items the walk should have, after skipping. |
 
 
 ## Decoders
