@@ -12,12 +12,12 @@ Apart from these two terms, we do not delve into any terminology. For more in-de
 These are the prerequisites of this guide and are essential:
 
 * JDK 21 or higher, e.g. [OpenJDK](https://openjdk.org/)
-* [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
+* [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5) OR [PostgreSQL with pgVector](https://github.com/pgvector/pgvector)
 * Multimedia content, such as videos and images.
 
 ## Setup
 
-1. Start [CottontailDB](https://github.com/vitrivr/cottontaildb?tab=readme-ov-file#building-and-starting-cottontail-db) on the default port `1865`
+1. Start [CottontailDB](https://github.com/vitrivr/cottontaildb?tab=readme-ov-file#building-and-starting-cottontail-db) on the default port `1865` OR [PostgreSQL with pgVector](https://github.com/pgvector/pgvector) on the default port `5432`.
 2. Build vitrivr-engine (from the root of the [repository](https://github.com/vitrivr/vitrivr-engine)):
 Unix:
 ```sh
@@ -80,8 +80,10 @@ For the sake of this guide we simply limit ourselves to a single schema.
 
 ### Database Connection
 
-vitrivr-engine requries a running database ([CottontailDB](https://github.com/vitrivr/cottontaildb)).
+vitrivr-engine requries a running database. Currently, we support ([CottontailDB](https://github.com/vitrivr/cottontaildb)) or [PostgreSQL with pgVector](https://github.com/pgvector/pgvector).
+
 We add the database connection to the schema:
+
 
 ```json
 {
@@ -90,8 +92,26 @@ We add the database connection to the schema:
     "connection": {
       "database": "CottontailConnectionProvider",
       "parameters": {
-        "Host": "127.0.0.1",
+        "host": "127.0.0.1",
         "port": "1865"
+      }
+    }
+  }]
+}
+```
+
+```json
+{
+  "schemas": [{
+    "name": "sandbox",
+    "connection": {
+      "database": "PgVectorConnectionProvider",
+      "parameters": {
+        "host": "127.0.0.1",
+        "port": "5432",
+        "database": "postgres",
+        "username": "postgres",
+        "password": <password>
       }
     }
   }]
