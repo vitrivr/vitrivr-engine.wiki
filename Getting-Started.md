@@ -80,7 +80,7 @@ For the sake of this guide we simply limit ourselves to a single schema.
 
 ### Database Connection
 
-vitrivr-engine requries a running database. Currently, we support ([CottontailDB](https://github.com/vitrivr/cottontaildb)) or [PostgreSQL with pgVector](https://github.com/pgvector/pgvector).
+vitrivr-engine requries a running database. Currently, we support [CottontailDB](https://github.com/vitrivr/cottontaildb) or [PostgreSQL with pgVector](https://github.com/pgvector/pgvector).
 
 We add the database connection to the schema:
 
