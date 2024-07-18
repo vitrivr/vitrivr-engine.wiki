@@ -27,7 +27,7 @@ Windows:
 ```ps
 .\gradlew.bat distZip
 ```
-3. Unzip the distribution, e.g. `unzip -d ../instance/ vitrivr-engine-module-server/build/distribution/vitrivr-engine-server-0.0.1-SNAPSHOT.zip`
+3. Unzip the distribution, e.g. `unzip -d ../instance/ vitrivr-engine-server/build/distributions/vitrivr-engine-server-0.0.1-SNAPSHOT.zip`
 4. Prepare the media data into a folder called `sandbox/media`
 
 By now, you should have the following folder structure:
