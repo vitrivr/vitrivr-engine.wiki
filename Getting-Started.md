@@ -71,9 +71,9 @@ Similar to (relational) databases, vitrivr-engine works on the notion of a _sche
 Create a file `schema.json`:
 ```json
 {
-  "schemas": [{
-    "name": "sandbox"
-  }]
+  "schemas": {
+    "sandbox": {}
+  }
 }
 ```
 For the sake of this guide we simply limit ourselves to a single schema.
@@ -87,34 +87,36 @@ We define the database connection at the beginning of the schema:
 
 ```json
 {
-  "schemas": [{
-    "name": "sandbox",
-    "connection": {
-      "database": "CottontailConnectionProvider",
-      "parameters": {
-        "host": "127.0.0.1",
-        "port": "1865"
+  "schemas": {
+    "sandbox": {
+      "connection": {
+        "database": "CottontailConnectionProvider",
+        "parameters": {
+          "host": "127.0.0.1",
+          "port": "1865"
+        }
       }
     }
-  }]
+  }
 }
 ```
 
 ```json
 {
-  "schemas": [{
-    "name": "sandbox",
-    "connection": {
-      "database": "PgVectorConnectionProvider",
-      "parameters": {
-        "host": "127.0.0.1",
-        "port": "5432",
-        "database": "postgres",
-        "username": "postgres",
-        "password": <password>
+  "schemas": {
+    "sandbox": {
+      "connection": {
+        "database": "PgVectorConnectionProvider",
+        "parameters": {
+          "host": "127.0.0.1",
+          "port": "5432",
+          "database": "postgres",
+          "username": "postgres",
+          "password": <password>
+        }
       }
     }
-  }]
+  }
 }
 ```
 
@@ -127,29 +129,28 @@ Features are defined as _fields_ on the schema:
 
 ```json
 {
-  "schemas": [{
-    "name": "sandbox",
-    "connection": {
-      "database": "CottontailConnectionProvider",
-      "parameters": {
-        "Host": "127.0.0.1",
-        "port": "1865"
-      }
-    },
-    "fields": [
-      {
-        "name": "averagecolor",
-        "factory": "AverageColor"
+  "schemas": {
+    "sandbox": {
+      "connection": {
+        "database": "CottontailConnectionProvider",
+        "parameters": {
+          "Host": "127.0.0.1",
+          "port": "1865"
+        }
       },
-      {
-        "name": "file",
-        "factory": "FileSourceMetadata"
+      "fields": {
+        "averagecolor": {
+          "factory": "AverageColor"
+        },
+        "file": {
+          "factory": "FileSourceMetadata"
+        }
       }
-    ]
-  }]
+    }
+  }
 }
 ```
-This defines thwo fields, `avragecolor` and `file` on our `sandbox` schema.
+This defines two fields, `averagecolor` and `file` on our `sandbox` schema.
 
 ### Resolver and Exporter
 
@@ -158,45 +159,43 @@ we configure a disk _resolver_ and a thumbnail _exporter_:
 
 ```json
 {
-  "schemas": [{
-    "name": "sandbox",
-    "connection": {
-      "database": "CottontailConnectionProvider",
-      "parameters": {
-        "Host": "127.0.0.1",
-        "port": "1865"
-      }
-    },
-    "fields": [
-      {
-        "name": "averagecolor",
-        "factory": "AverageColor"
+  "schemas": {
+    "sandbox": {
+      "connection": {
+        "database": "CottontailConnectionProvider",
+        "parameters": {
+          "Host": "127.0.0.1",
+          "port": "1865"
+        }
       },
-      {
-        "name": "file",
-        "factory": "FileSourceMetadata"
-      }
-    ],
-    "resolvers": {
-      "disk": {
-        "factory": "DiskResolver",
-        "parameters": {
-          "location": "../sandbox/thumbnails/"
+      "fields": {
+        "averagecolor": {
+          "factory": "AverageColor"
+        },
+        "file": {
+          "factory": "FileSourceMetadata"
+        }
+      },
+      "resolvers": {
+        "disk": {
+          "factory": "DiskResolver",
+          "parameters": {
+            "location": "../sandbox/thumbnails/"
+          }
+        }
+      },
+      "exporters": {
+        "thumbnail": {
+          "factory": "ThumbnailExporter",
+          "resolverName": "disk",
+          "parameters": {
+            "maxSideResolution": "400",
+            "mimeType": "JPG"
+          }
         }
       }
-    },
-    "exporters": [
-      {
-        "name": "thumbnail",
-        "factory": "ThumbnailExporter",
-        "resolverName": "disk",
-        "parameters": {
-          "maxSideResolution": "400",
-          "mimeType": "JPG"
-        }
-      }
-    ]
-  }]
+    }
+  }
 }
 ```
 
