@@ -102,9 +102,8 @@ This is the schema we use:
 
 ```json
 {
-  "schemas": [
-    {
-      "name": "example",
+  "schemas": {
+    "example": {
       "connection": {
         "database": "CottontailConnectionProvider",
         "parameters": {
@@ -112,17 +111,14 @@ This is the schema we use:
           "port": "1865"
         }
       },
-      "fields": [
-        {
-          "name": "averagecolor",
+      "fields": {
+        "averagecolor": {
           "factory": "AverageColor"
         },
-        {
-          "name": "file",
+        "file": {
           "factory": "FileSourceMetadata"
         },
-        {
-          "name": "clip",
+        "clip": {
           "factory": "DenseEmbedding",
           "parameters": {
             "host": "http://127.0.0.1:8888",
@@ -130,8 +126,7 @@ This is the schema we use:
             "length":"512"
           }
         },
-        {
-          "name": "dino",
+        "dino": {
           "factory": "DenseEmbedding",
           "parameters": {
             "host": "http://127.0.0.1:8888/",
@@ -139,31 +134,27 @@ This is the schema we use:
             "length":"384"
           }
         },
-        {
-          "name": "whisper",
+        "whisper": {
           "factory": "ASR",
           "parameters": {
             "host": "http://127.0.0.1:8888/",
             "model": "whisper"
           }
         },
-        {
-          "name": "ocr",
+        "ocr": {
           "factory": "OCR",
           "parameters": {
             "host": "http://127.0.0.1:8888/",
             "model": "tesseract"
           }
         },
-        {
-          "name": "time",
+        "time": {
           "factory": "TemporalMetadata"
         },
-        {
-          "name": "video",
+        "video": {
           "factory": "VideoSourceMetadata"
         },
-      ],
+      },
       "resolvers": {
         "disk": {
           "factory": "DiskResolver",
@@ -172,9 +163,8 @@ This is the schema we use:
           }
         }
       },
-      "exporters": [
-        {
-          "name": "thumbnail",
+      "exporters": {
+        "thumbnail": {
           "factory": "ThumbnailExporter",
           "resolverName": "disk",
           "parameters": {
@@ -182,8 +172,8 @@ This is the schema we use:
             "mimeType": "JPG"
           }
         }
-      ],
-      "extractionPipelines": []
+      },
+      "extractionPipelines": {}
     }
   ]
 }
