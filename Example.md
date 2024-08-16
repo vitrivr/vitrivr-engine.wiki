@@ -466,6 +466,57 @@ Store the pipeline as configuration JSON file under `example/video-pipeline.json
 ```
 Note the `timeWindowMs` `decoder` context propety, which is set to 30s - half a minute - for this particular setup.
 
+## 3D Model Pipeline
+When ingesting 3D models into the vitrivr-engine, you can create visual previews to better understand and manage the models. To achieve this, you need to include the `ModelPreviewExporter` in your schema configuration.
+
+### Preview as JPG
+To generate a static preview of the 3D model in JPG format, use the following configuration:
+
+```json
+"exporters": [
+  {
+    "name": "preview",
+    "factory": "ModelPreviewExporter",
+    "resolverName": "disk",
+    "parameters": {
+      "maxSideResolution": "400",
+      "mimeType": "GLTF",
+      "distance": "1",
+      "format": "jpg",
+      "views": "4"
+    }
+  }
+]
+```
+
+In this example, the preview is a JPG image with four views of the model. The original 3D model format is GLTF. The resulting preview for a sample model, such as a bunny, will look like this:
+
+![bunny](https://github.com/user-attachments/assets/5618b29b-1b39-4ab9-915f-6d166d5cd0db)
+
+### Preview as GIF
+Alternatively, you can create a GIF to showcase the 3D model. To configure this, specify the number of views and set the format to GIF:
+
+```json
+"exporters": [
+  {
+    "name": "preview",
+    "factory": "ModelPreviewExporter",
+    "resolverName": "disk",
+    "parameters": {
+      "maxSideResolution": "400",
+      "mimeType": "GLTF",
+      "distance": "1",
+      "format": "gif",
+      "views": "30"
+    }
+  }
+]
+```
+
+In this configuration, the preview will be a GIF featuring 30 views of the model. The preview for the same bunny model will look like this:
+
+![bunny](https://github.com/user-attachments/assets/a5e7028b-35a9-47de-a741-8e3f56a09b50)
+
 ## Running the Ingestion
 
 We run the ingestion using the shipped CLI
