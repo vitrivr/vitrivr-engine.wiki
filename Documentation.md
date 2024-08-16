@@ -76,7 +76,9 @@ essentially providing, among other things, a namespace.
 
 ```json
 {
-  "name":"my-schema"
+  "schemas": {
+    "my-schema"
+  }
 }
 ```
 
@@ -103,8 +105,7 @@ In particular, each field is uniquely named and might be parameterised.
 _Note: In technical terms, each field has to be backed by an `Analyser`, whose output is a descriptor. During ingestion, the analyser produces the representing descriptor of a retrievable, during retrieval the analysis step involves the execution of a query using the derived descriptor._
 
 ```json
-{
-  "name": "uniqueName",
+"uniqueName": {
   "factory": "FactoryClass",
   "parameters":{
     "key": "value"
@@ -121,8 +122,7 @@ See [analysier / field overview](Analyser-Overview).
 In constrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces **exports new, derived** data.
 
 ```json
-{
-    "name": "uniqueName",
+"uniqueName": {
     "factory": "FactoryClass",
     "resolverName": "resolverName",
     "paramters": {
@@ -136,8 +136,7 @@ In constrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces
 A _resolver_ is responsible to resolve a physical ressource based on information present in a retrievable.
 
 ```json
-{
-    "name": "uniqueName",
+"uniqueName": {
     "factory": "FactoryClass",
     "paramters": {
         "key": "value"
@@ -152,9 +151,8 @@ The configuration consists of blocks for the database connection (one), fields (
 
 ```json
 {
-    "schemas": [
-        {
-            "name": "schema-name",
+    "schemas": {
+        "schema-name": {
             "connection": {
                 "database": "CottontailConnectionProvider",
                 "parameters": {
@@ -162,16 +160,14 @@ The configuration consists of blocks for the database connection (one), fields (
                     "port": "1865"
                 }
             },
-            "fields": [
-                {
-                    "name": "my-field-1",
+            "fields": {
+                "my-field-1": {
                     "factory": "AnalyserFactory"
                 },
-                {
-                    "name": "my-other-field",
+                "my-other-field": {
                     "factory": "AnotherAnalyserFactory"
                 }
-            ],
+            },
             "resolvers": {
                 "my-resolver": {
                     "factory": "ResolverFactory",
@@ -180,9 +176,8 @@ The configuration consists of blocks for the database connection (one), fields (
                     }
                 }
             },
-            "exporters": [
-                {
-                    "name": "my-exporter",
+            "exporters": {
+                "my-exporter": {
                     "factory": "ExporterFactory",
                     "resolverName": "my-resolver",
                     "parameters": {
@@ -190,19 +185,17 @@ The configuration consists of blocks for the database connection (one), fields (
                         "key2": "value2"
                     }
                 }
-            ],
-            "extractionPipelines": [
-                {
-                    "name": "my-video-pipeline",
+            },
+            "extractionPipelines": {
+                "my-video-pipeline": {
                     "path": "./videos.json"
                 },
-                {
-                    "name": "my-image-pipeline",
+                "my-image-pipeline": {
                     "path": "./images.json"
                 }
-            ]
+            }
         }
-    ]
+    }
 }
 ```
 
