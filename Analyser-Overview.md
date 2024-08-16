@@ -34,8 +34,7 @@ _none_
 
 For exif metadata, the [`ExifMetadata`](https://github.com/vitrivr/vitrivr-engine/vitrivr-engine-core/src/main/kotlin/org/vitrivr/engine/core/features/metadata/source/exif/ExifMetadata.kt) Analyser can be used. For each exif tag that should be included, a parameter with the name "{EXIF_DIRECTORY_NAME}_{TAG_NAME}" must be set to a type. Keys that do not match an exif tag via the aforementioned pattern are interpreted to be custom metadata tags that are stored in the exif UserComment tag in JSON format. Each parameter corresponds to a sub-field. Here is an example with custom "time_zone" metadata:
 ```json
-        {
-          "name": "exif",
+        "exif": {
           "factory": "ExifMetadata",
           "parameters": {
             "ExifSubIFD_FocalLength": "INT",
