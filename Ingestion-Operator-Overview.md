@@ -97,6 +97,18 @@ Filters incoming retrievables based on their type.
 |----------|-------------|
 | `type`   | The type to **allow** through. One of `SOURCE:IMAGE`, `SOURCE:VIDEO`, `SOURCE:AUDIO`, `SOURCE:MESH` (custom filters could be defined) |
 
+### `TemplateTextTransformer`
+
+**Factory Class:** `TemplateTextTransformer`
+
+Takes a string template with defined placeholders, and fills these with content for the retrievable in the corresponding fields.
+
+**Local Ingestion Context Properties:**
+| Property | Description |
+|----------|-------------|
+| `template`   | A string containing placeholders of the form `$fieldName`, where the placeholder must correspond to the name of the content field from which to include the string content. |
+| `defaultValue`   | An optional parameter of text to include if a retrievable does not have content associated with a given `fieldName`. |
+
 ### `LastContentAggregator`
 
 **Factory Class:** `LastContentAggregator`
