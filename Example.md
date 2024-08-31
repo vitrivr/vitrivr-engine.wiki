@@ -561,3 +561,78 @@ In addition, please be aware that any path in any configuration file is relative
 If you followed this tutorial, this shouldn't be a problem. Another solution to not run into issues is to always use absolute paths.
 
 # Retrieval
+
+```json
+{
+      "inputs": {
+            "mytext1": {"type": "TEXT", "data": "orange starfish on the seafloor"},
+            "mytext2": {"type": "TEXT", "data": "a seasnake on the seafloor"}
+      },
+      "operations": {
+         "clip1" : {"type": "RETRIEVER", "field": "clip", "input": "mytext1"},
+         "relations1" : {"type": "TRANSFORMER", "transformerName": "RelationExpander", "input": "clip1"},
+         "lookup1" : {"type": "TRANSFORMER", "transformerName": "FieldLookup", "input": "relations1"},
+         "clip2" : {"type": "RETRIEVER", "field": "clip", "input": "mytext2"},
+         "relations2" : {"type": "TRANSFORMER", "transformerName": "RelationExpander", "input": "clip2"},
+         "lookup2" : {"type": "TRANSFORMER", "transformerName": "FieldLookup", "input": "relations2"},
+         "temporal" : {"type": "AGGREGATOR", "aggregatorName": "TemporalSequenceAggregator", "inputs": ["lookup1", "lookup2"]},
+      
+         "aggregator" : {"type": "TRANSFORMER", "transformerName": "ScoreAggregator",  "input": "temporal"},
+         
+         "filelookup" : {"type": "TRANSFORMER", "transformerName": "FieldLookup", "input": "aggregator"}
+      },
+      "context": {
+         "global": {
+            "limit": "1000"
+         },
+         "local" : {
+            "lookup1":{"field": "time", "keys": "start, end"},
+            "relations1" :{"outgoing": "partOf"},            
+            "lookup2":{"field": "time", "keys": "start, end"},
+            "relations2" :{"outgoing": "partOf"},            
+            "filelookup": {"field": "file", "keys": "path"}
+         }
+      },
+      "output": "filelookup"
+}
+```
+
+```mermaid
+%%{
+  init: {
+    'theme': 'base',
+    'themeVariables': {
+      'primaryColor': '#2D373C',
+      'primaryTextColor': '#D2EBE9',
+      'primaryBorderColor': '#A5D7D2',
+      'lineColor': '#D20537',
+      'secondaryColor': '#2D373C',
+      'edgeLabelBackground': '#0000'
+    }
+  }
+}%%
+flowchart LR
+
+direction LR
+ ti1[Textinput t=1] 
+ ti2[Textinput t=...] 
+ tin[Textinput t=n] 
+ ti1--> c1[clip]
+ ti2--> c2[clip]
+ tin--> cn[clip]
+ c1 --> r1[RelationExpander]
+ c2 --> r2[RelationExpander]
+ cn --> rn[RelationExpander]
+ r1 --> f1[TimeLookup]
+ r2 --> f2[TimeLookup]
+ rn --> fn[TimeLookup]
+ f1 --> tsa[TemporalAggregator]
+ f2 --> tsa
+ fn --> tsa
+ tsa --> fl[FileLookup]
+ fl --> p[output]
+ p -->|combine| q[ ]
+
+ style q fill:#0000,stroke:#0000,stroke-width:0px
+ style s fill:#0000,stroke:#0000,stroke-width:0px
+``` 
