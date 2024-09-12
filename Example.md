@@ -466,6 +466,188 @@ Store the pipeline as configuration JSON file under `example/video-pipeline.json
 ```
 Note the `timeWindowMs` `decoder` context propety, which is set to 30s - half a minute - for this particular setup.
 
+## Dense Retrevial
+
+```mermaid
+
+%%{
+
+  init: {
+
+    'theme': 'base',
+
+    'themeVariables': {
+
+      'primaryColor': '#2D373C',
+
+      'primaryTextColor': '#D2EBE9',
+
+      'primaryBorderColor': '#A5D7D2',
+
+      'lineColor': '#D20537',
+
+      'secondaryColor': '#2D373C',
+
+      'edgeLabelBackground': '#0000'
+
+    }
+
+  }
+
+}%%
+
+
+flowchart LR
+
+  
+
+direction LR
+
+s[ ] --> e[enumerator]
+
+e --> vd[videoDecoder]
+
+vd --> vfm[fileMetadata]
+
+vfm --> vfp[videoFilePathContent]
+
+vfp --> t[time]
+
+t --> sel[selector]
+
+e --> id[imageDecoder]
+
+id --> ifm[fileMetadata]
+
+ifm --> ifp[imageFilePathContent]
+
+  
+  
+  
+
+sel --> ocrs[ocrSparse]
+
+ocrs --> ocrc[ocrContent]
+
+ocrc --> ocrd[ocrDense]
+
+  
+
+sel --> vclip[clip]
+
+  
+
+t --> asrs[asrSparse]
+
+asrs --> asrc[asrContent]
+
+asrc --> asrd[asrDense]
+
+  
+
+ifp --> dt[documentType]
+
+dt --> pf[photographFilter]
+
+dt --> df[documentFilter]
+
+  
+
+pf --> iclip[clip]
+
+  
+
+pf--> iocrs[ocrSparse]
+
+iocrs --> iocrc[ocrContent]
+
+iocrc --> iocrd[ocrDense]
+
+  
+
+df--> docrs[ocrSparse]
+
+docrs --> docrc[ocrContent]
+
+docrc --> docrd[ocrDense]
+
+  
+
+asrd --> vp[videoPrompt]
+
+vp --> cs[captionSparse]
+
+cs --> cc[captionContent]
+
+cc --> cd[captionDense]
+
+  
+
+df --> dp[documentPrompt]
+
+dp --> dcs[captionSparse]
+
+dcs --> dcc[captionContent]
+
+dcc --> dcd[captionDense]
+
+  
+
+pf --> pp[photographPrompt]
+
+pp --> pcs[captionSparse]
+
+pcs --> pcc[captionContent]
+
+pcc --> pcd[captionDense]
+
+  
+
+iclip --> ptn[thumbnail]
+
+pcd --> ptn[thumbnail]
+
+iocrd --> ptn[thumbnail]
+  
+
+dcd --> dtn[thumbnail]
+
+docrd --> dtn[thumbnail]
+
+  
+
+vclip --> vtn[thumbnail]
+
+cd --> vtn[thumbnail]
+
+ocrd --> vtn[thumbnail]
+
+  
+
+vtn -->|COMBINE| vsf[videoSourceFilter]
+
+dtn -->|COMBINE| isf[imageSourceFilter]
+
+ptn -->|COMBINE| isf[imageSourceFilter]
+
+  
+
+vsf --> p[persistance]
+
+isf -->|COMBINE| p[persistance]
+
+  
+
+ p -->|MERGE| q[ ]
+
+  
+
+ style q fill:#0000,stroke:#0000,stroke-width:0px
+
+ style s fill:#0000,stroke:#0000,stroke-width:0px
+ ```
+
+
 ## 3D Model Pipeline
 When ingesting 3D models into the vitrivr-engine, you can create visual previews to better understand and manage the models. To achieve this, you need to include the `ModelPreviewExporter` in your schema configuration.
 
