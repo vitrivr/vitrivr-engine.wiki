@@ -25,6 +25,7 @@ The `FileSystemEnumerator` emits retrievables based on the file system, specific
 | `depth`  | The depth the tree walk should go, e.g. `1` means one level deeper than current working directory, `2` means two, etc. |
 | `skip`   | How many items of the walk should be skipped from the start. |
 | `limit`   | How many items the walk should have, after skipping. |
+| `regex`   | Optionally adds a Regex pattern. The enumerator emits only files on which `fullpath.matches(Regex("pattern-string"))` returns `true`   |
 
 ### `MemoryControlledFileSystemEnumerator`
 
