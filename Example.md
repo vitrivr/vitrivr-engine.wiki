@@ -1088,6 +1088,18 @@ In order to maintain interoperability between the database systems offered, vitr
 > - All needed schemas must be in the configuration file (See below).
 > - `<schema-source>` data must be consistant.
 
+As an example (with configuration below) from an existing cottontail source `vitrivr-ct` to jsonl `vitrivr-json`  and then to postgres `vitrivr-pg`:
+```bash
+vitrivr-json init
+vitrivr-ct migrate-to -n vitrivr-json
+```
+
+Check the json files in `./vitrivr-json` folder.
+
+```bash
+vitrivr-pg init
+vitrivr-json migrate-to -n vitrivr-pg
+```
 
 ```json
 {
