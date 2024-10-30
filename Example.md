@@ -1074,3 +1074,198 @@ direction LR
  style q fill:#0000,stroke:#0000,stroke-width:0px
  style s fill:#0000,stroke:#0000,stroke-width:0px
 ``` 
+
+
+# Migration
+In order to maintain interoperability between the database systems offered, vitrivr-engine provides a migration mechanism.
+
+```bash
+<schema-source> migrate-to -n <schema-targed>
+```
+
+> Preconditions
+> - `<schema-source>` and `<schema-targed>` must be initialized.
+> - All needed schemas must be in the configuration file (See below).
+> - `<schema-source>` data must be consistant.
+
+
+```json
+{
+  "schemas": {
+    "vitrivr-ct": {
+      "connection": {
+        "database": "CottontailConnectionProvider",
+        "parameters": {
+          "Host": "127.0.0.1",
+          "port": "1865"
+        }
+      },
+      "fields": {
+        "averagecolor": {
+          "factory": "AverageColor"
+        },
+        "file": {
+          "factory": "FileSourceMetadata"
+        },
+        "clip": {
+          "factory": "DenseEmbedding",
+          "parameters": {
+            "host": "http://10.34.64.84:8888/",
+            "model": "open-clip-vit-b32",
+            "length": "512",
+            "timeoutSeconds": "100",
+            "retries": "1000"
+          }
+        },
+        "time": {
+          "factory": "TemporalMetadata"
+        },
+        "video": {
+          "factory": "VideoSourceMetadata"
+        }
+      },
+      "resolvers": {
+        "disk": {
+          "factory": "DiskResolver",
+          "parameters": {
+            "location": "./example/thumbs"
+          }
+        }
+      },
+      "exporters": {
+        "thumbnail": {
+          "factory": "ThumbnailExporter",
+          "resolverName": "disk",
+          "parameters": {
+            "maxSideResolution": "300",
+            "mimeType": "JPG"
+          }
+        }
+      },
+      "extractionPipelines": {
+        "video": {
+          "path": "./example-configs/ingestion/migration/video-ct.json"
+        }
+      }
+    },
+
+    "vitrivr-pg": {
+      "connection": {
+        "database": "PgVectorConnectionProvider",
+        "parameters": {
+          "Host": "127.0.0.1",
+          "port": "5432",
+          "username": "postgres",
+          "password": "vitrivr"
+        }
+      },
+      "fields": {
+        "averagecolor": {
+          "factory": "AverageColor"
+        },
+        "file": {
+          "factory": "FileSourceMetadata"
+        },
+        "clip": {
+          "factory": "DenseEmbedding",
+          "parameters": {
+            "host": "http://10.34.64.84:8888/",
+            "model": "open-clip-vit-b32",
+            "length": "512",
+            "timeoutSeconds": "100",
+            "retries": "1000"
+          }
+        },
+        "time": {
+          "factory": "TemporalMetadata"
+        },
+        "video": {
+          "factory": "VideoSourceMetadata"
+        }
+      },
+      "resolvers": {
+        "disk": {
+          "factory": "DiskResolver",
+          "parameters": {
+            "location": "./example/thumbs"
+          }
+        }
+      },
+      "exporters": {
+        "thumbnail": {
+          "factory": "ThumbnailExporter",
+          "resolverName": "disk",
+          "parameters": {
+            "maxSideResolution": "300",
+            "mimeType": "JPG"
+          }
+        }
+      },
+      "extractionPipelines": {
+        "video": {
+          "path": "./example-configs/ingestion/migration/video-pg.json"
+        }
+      }
+    },
+
+
+    "vitrivr-json": {
+      "connection": {
+        "database": "JsonlConnectionProvider",
+        "parameters": {
+          "root": "."
+        }
+      },
+      "fields": {
+        "averagecolor": {
+          "factory": "AverageColor"
+        },
+        "file": {
+          "factory": "FileSourceMetadata"
+        },
+        "clip": {
+          "factory": "DenseEmbedding",
+          "parameters": {
+            "host": "http://10.34.64.84:8888/",
+            "model": "open-clip-vit-b32",
+            "length": "512",
+            "timeoutSeconds": "100",
+            "retries": "1000"
+          }
+        },
+        "time": {
+          "factory": "TemporalMetadata"
+        },
+        "video": {
+          "factory": "VideoSourceMetadata"
+        }
+      },
+      "resolvers": {
+        "disk": {
+          "factory": "DiskResolver",
+          "parameters": {
+            "location": "./example/thumbs"
+          }
+        }
+      },
+      "exporters": {
+        "thumbnail": {
+          "factory": "ThumbnailExporter",
+          "resolverName": "disk",
+          "parameters": {
+            "maxSideResolution": "300",
+            "mimeType": "JPG"
+          }
+        }
+      },
+      "extractionPipelines": {
+        "video": {
+          "path": "./example-configs/ingestion/migration/video-json.json"
+        }
+      }
+    }
+  }
+}
+```
+
+
