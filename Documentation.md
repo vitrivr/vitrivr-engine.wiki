@@ -202,6 +202,28 @@ The configuration consists of blocks for the database connection (one), fields (
 The newly introduces property `extractionPipelines` is a list of names ingestion pipelines and the path to the JSON file containing the pipeline configuration.
 This is useful, if pre-defined ingestion pipelines are to be used. However, there is also the possiblity to provide the pipeline configuration on-the-fly, which is why this property is optional.
 
+## Creating indexes
+
+### pgVector
+
+```sql
+CREATE INDEX ON v3c.descriptor_clip
+    USING hnsw (vector vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);
+```
+
+### Cottontail
+
+```bash
+index create <schema>.<descriptor_field> <descriptor> LUCENE
+index rebuild <name-vom-index>
+```
+
+```bash
+index create warren.ptt.descriptor_asr descriptor LUCENE
+index rebuild warren.ptt.descriptor_asr.idx_descriptor_lucene
+```
+
 # Ingestion
 
 During ingestion, the multimedia data is analysed and features are extracted. 
