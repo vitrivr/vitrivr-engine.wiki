@@ -205,27 +205,45 @@ This is useful, if pre-defined ingestion pipelines are to be used. However, ther
 ## Creating indexes
 
 ### pgVector
+In general an index can be added by adding it to the `schema.json` config, e.g.:
+
+```json
+"whisperasr": {
+ "factory": "ASR",
+  "indexes": [{"attributes":["value"],"type":"FULLTEXT","parameters":{"type":"gin", "language": "english"}}],
+   "parameters": {
+    "host": "http://10.34.64.83:8888/",
+    "model": "whisper",            
+    "timeoutSeconds": "100",
+    "retries": "1000"
+    }      
+ },
+```
 
 In pgVector we provide the following indexes for the query types `FullText`, `NNS` and `SCALAR`.
 
+#### `SCALAR` Search
 
-#### `NNS`
-##### `hnsw`
 
-The hierarchical navigable small world index (HNSW) can be seted up for a `VECTOR` field by adding the following configuration to the field in the schema config.
+#### Nearest Neighbor Search `NNS`
+
+##### Index `hnsw`
+
+The hierarchical navigable small world index (HNSW) can be set up for a `VECTOR` field by adding the following configuration to the field in the schema config.
 
 **Parameters:**
 - `attributes` allowed max. 1. The value `vector` is the attribute name in database.
 - `type`: "NNS" describes the query type.
+- `parameters.type`: "hnsw" describes the indextype.
 - `distance`: describes the distance metric for this index. The `hnsw` index provides:
     -  "manhatten"
     -  "euclidean"
     -  "cosine"
     -  "hamming"
     -  "jaccard"
-- `m`:
-- `efConstruction`:
-- `efSearch`: 
+- `m`: the max number of connections per layer (16 by default)
+- `efConstruction`: the size of the dynamic candidate list for constructing the graph (64 by default)
+- `efSearch`: Specify the size of the dynamic candidate list for search (100 by default)
 
 ```json
   "indexes": [
@@ -244,6 +262,20 @@ The hierarchical navigable small world index (HNSW) can be seted up for a `VECTO
     }
   ]
 ```
+ 
+#### `FullText` Search
+
+##### Index `gin`
+
+The generalized inverted index (GIN) can be set up for a `FULLTEXT` field by adding the following configuration to the field in the schema config.
+
+
+**Parameters:**
+- `attributes` The value `value` is the attribute name in database. All attributes will be concatenated with delimiters ` " || ' ' || " ` to create a document.
+- `type`: "FULLTEXT" describes the query type.
+- "type": "gin",
+- `parameters.type`: "gin" describes the index type.
+- `english`: the Language for fulltext index. (Default "english")
 
 ```json
   "indexes": [
@@ -258,28 +290,10 @@ The hierarchical navigable small world index (HNSW) can be seted up for a `VECTO
       }
     }
   ]
-```
- 
-- `FullText`
-   - `gin`
-
-```json
-"indexes": [{"attributes":["value"],"type":"FULLTEXT","parameters":{"type":"gin", "language": "english"}}],
 ``` 
 
 
-```json
-"whisperasr": {
- "factory": "ASR",
-  "indexes": [{"attributes":["value"],"type":"FULLTEXT","parameters":{"type":"gin", "language": "english"}}],
-   "parameters": {
-    "host": "http://10.34.64.83:8888/",
-    "model": "whisper",            
-    "timeoutSeconds": "100",
-    "retries": "1000"
-    }      
- },
-```
+
 
 ### Cottontail
 
