@@ -273,7 +273,6 @@ The generalized inverted index (GIN) can be set up for a `FULLTEXT` field by add
 **Parameters:**
 - `attributes` The value `value` is the attribute name in database. All attributes will be concatenated with delimiters ` " || ' ' || " ` to create a document.
 - `type`: "FULLTEXT" describes the query type.
-- "type": "gin",
 - `parameters.type`: "gin" describes the index type.
 - `english`: the Language for fulltext index. (Default "english")
 
