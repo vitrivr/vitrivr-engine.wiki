@@ -206,10 +206,79 @@ This is useful, if pre-defined ingestion pipelines are to be used. However, ther
 
 ### pgVector
 
-```sql
-CREATE INDEX ON v3c.descriptor_clip
-    USING hnsw (vector vector_cosine_ops)
-    WITH (m = 16, ef_construction = 64);
+In pgVector we provide the following indexes for the query types `FullText`, `NNS` and `SCALAR`.
+
+
+#### `NNS`
+##### `hnsw`
+
+The hierarchical navigable small world index (HNSW) can be seted up for a `VECTOR` field by adding the following configuration to the field in the schema config.
+
+**Parameters:**
+- `attributes` allowed max. 1. The value `vector` is the attribute name in database.
+- `type`: "NNS" describes the query type.
+- `distance`: describes the distance metric for this index. The `hnsw` index provides:
+    -  "manhatten"
+    -  "euclidean"
+    -  "cosine"
+    -  "hamming"
+    -  "jaccard"
+- `m`:
+- `efConstruction`:
+- `efSearch`: 
+
+```json
+  "indexes": [
+    {
+      "attributes": [
+        "vector"
+      ],
+      "type": "NNS",
+      "parameters": {
+        "type": "hnsw",
+        "distance": "cosine",
+        "m": "4",
+        "efConstruction": "10"
+        "efSearch": "1000"
+      }
+    }
+  ]
+```
+
+```json
+  "indexes": [
+    {
+      "attributes": [
+        "value"
+      ],
+      "type": "FULLTEXT",
+      "parameters": {
+        "type": "gin",
+        "language": "english"
+      }
+    }
+  ]
+```
+ 
+- `FullText`
+   - `gin`
+
+```json
+"indexes": [{"attributes":["value"],"type":"FULLTEXT","parameters":{"type":"gin", "language": "english"}}],
+``` 
+
+
+```json
+"whisperasr": {
+ "factory": "ASR",
+  "indexes": [{"attributes":["value"],"type":"FULLTEXT","parameters":{"type":"gin", "language": "english"}}],
+   "parameters": {
+    "host": "http://10.34.64.83:8888/",
+    "model": "whisper",            
+    "timeoutSeconds": "100",
+    "retries": "1000"
+    }      
+ },
 ```
 
 ### Cottontail
