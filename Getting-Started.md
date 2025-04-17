@@ -213,7 +213,7 @@ Create a file `ingestion-image.json`:
   "schema": "sandbox",
   "context": {
       "contentFactory": "InMemoryContentFactory",
-      "resolverName": "disk",
+      "resolvers": [ "disk" ],
       "local": {
           "enumerator": {
               "path": "../sandbox/media/",
