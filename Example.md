@@ -166,16 +166,16 @@ This is the schema we use:
       "exporters": {
         "thumbnail": {
           "factory": "ThumbnailExporter",
-          "resolverName": "disk",
           "parameters": {
             "maxSideResolution": "300",
-            "mimeType": "JPG"
+            "mimeType": "JPG",
+            "resolver": "disk"
           }
         }
       },
       "extractionPipelines": {}
     }
-  ]
+  }
 }
 
 ```
