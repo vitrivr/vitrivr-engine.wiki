@@ -187,10 +187,10 @@ we configure a disk _resolver_ and a thumbnail _exporter_:
       "exporters": {
         "thumbnail": {
           "factory": "ThumbnailExporter",
-          "resolverName": "disk",
           "parameters": {
             "maxSideResolution": "400",
-            "mimeType": "JPG"
+            "mimeType": "JPG",
+            "resolver": "disk"
           }
         }
       }
