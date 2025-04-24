@@ -230,6 +230,7 @@ Create a file `ingestion-image.json`:
   "operators": {
       "enumerator": { "type": "ENUMERATOR", "factory": "FileSystemEnumerator", "mediaTypes": ["IMAGE"]},
       "decoder": { "type": "DECODER", "factory": "ImageDecoder"  },
+      "persistor": { "type": "TRANSFORMER", "factory": "PersistRetrievableTransformer" },
       "avgColor": { "type": "EXTRACTOR", "fieldName": "averagecolor"},
       "file_metadata": { "type": "EXTRACTOR", "fieldName": "file" },
       "thumbnail": { "type": "EXPORTER", "exporterName": "thumbnail" },
@@ -238,7 +239,8 @@ Create a file `ingestion-image.json`:
   "operations": {
       "enumerator": { "operator": "enumerator" },
       "decoder": { "operator": "decoder", "inputs": [ "enumerator" ] },
-      "averagecolor": { "operator": "avgColor","inputs": ["decoder"]},
+      "persistor": {"operator": "persistor", "inputs": ["decoder"] },
+      "averagecolor": { "operator": "avgColor","inputs": ["persistor"]},
       "thumbnail": {  "operator": "thumbnail", "inputs": ["decoder"] },
       "filter": {  "operator": "filter", "inputs": ["averagecolor", "thumbnail"], "merge": "COMBINE" },
       "file_metadata": {  "operator": "file_metadata", "inputs": ["filter"] }
