@@ -16,7 +16,7 @@ The Exif Metadata analyser is capable of reading  exif metadata.
 
 **Value:**
 
-_A `StructDescriptor` has subfields an no value._
+_A `StructDescriptor` has subfields and no value._
 
 **Sub-Fields:**
 
@@ -60,7 +60,7 @@ Provides the path of the source file, as well as its size.
 
 **Value:**
 
-_A `StructDescriptor` has subfields an no value._
+_A `StructDescriptor` has subfields and no value._
 
 **Sub-Fields**:
 | Sub-Field | Description |  Type  |
@@ -82,7 +82,7 @@ Provides basic metadata of the video file, such as width and height (in pixels),
 
 **Value:**
 
-_A `StructDescriptor` has subfields an no value._
+_A `StructDescriptor` has subfields and no value._
 
 **Sub-Fields**:
 | Sub-Field | Description |  Type  |
@@ -108,7 +108,7 @@ Provides temporal information (e.g. of the segment)
 
 **Value:**
 
-_A `StructDescriptor` has subfields an no value._
+_A `StructDescriptor` has subfields and no value._
 
 **Sub-Fields**:
 | Sub-Field | Description |  Type  |
@@ -148,5 +148,43 @@ _none_
 | `host`   | The host of the Feature Extraction Server microservice, including the protocol (which is either `http://` or `https://`) |
 | `model`  | The name of the model to be used (optional, as there are default models defined). |
 | `length`   | For vector based analysers mandatory, specifying their length. |
+
+# TorchServe Module
+
+**Analyser Name**: `TSEmbedding`
+
+**Base Descriptor:** `FloatVectorDescriptor`
+
+Analyser for wrapping embeddings from a running [TorchServe](https://github.com/vitrivr/vitrivr-torch-serve-features) instance.
+
+**Value:**
+
+Embedding vector from the selected model.
+
+**Sub-Fields**:
+
+_none_
+
+**Local Context Properties:**
+
+| Property | Description |
+|----------|-------------|
+| `host`   | The host running the TorchServe instance |
+| `port`   | The corresponding port for the TorchServe instance (`inference_address`) |
+| `model`  | The name of the model to be used (listed in e.g. `http://127.0.0.1:8081/models`) |
+| `dimensions`   | The length of vectors returned by the selected model |
+
+Example:
+```json
+"clip": {
+          "factory": "TSEmbedding",
+          "parameters": {
+            "host": "127.0.0.1",
+            "port": "8080",
+            "model": "clip_model",
+            "dimensions": "512"
+          }
+        }
+```
 
 # M3D Module
