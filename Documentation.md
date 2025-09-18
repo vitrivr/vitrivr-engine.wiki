@@ -435,7 +435,7 @@ An _exporter_ produces derived data, e.g. thumbnails from a video.
 
 Where `my-exporter` is the name of an exporter defined on the schema.
 
-### Tansformer
+### Transformer
 
 In vitrivr-engine, a _trasformer_ consumes retrievables and emits them, not necessarily one-to-one.
 That means, there might be a filter transformer which filters retrievables on a property.
