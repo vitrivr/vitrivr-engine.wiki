@@ -170,7 +170,7 @@ _none_
 | Property | Description |
 |----------|-------------|
 | `host`   | The host running the TorchServe instance |
-| `port`   | The corresponding port for the TorchServe instance (`inference_address`) |
+| `port`   | The corresponding port for the TorchServe instance (`grpc_inference_port`) |
 | `model`  | The name of the model to be used (listed in e.g. `http://127.0.0.1:8081/models`) |
 | `dimensions`   | The length of vectors returned by the selected model |
 
@@ -180,7 +180,7 @@ Example:
           "factory": "TSEmbedding",
           "parameters": {
             "host": "127.0.0.1",
-            "port": "8080",
+            "port": "7077",
             "model": "clip_model",
             "dimensions": "512"
           }
