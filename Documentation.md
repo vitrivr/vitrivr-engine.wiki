@@ -85,7 +85,19 @@ essentially providing, among other things, a namespace.
 ## Database Connection
 
 Each schema has to have a _database connection_ which describes where the schema is persisted (and read from).
-The database which is supported by vitrivr-engine is [CottontailDB](https://github.com/vitrivr/cottontaildb).
+The databases which are supported by vitrivr-engine is [PostgreSQL](https://www.postgresql.org/) with [PGVector](https://github.com/pgvector/pgvector) and  [CottontailDB](https://github.com/vitrivr/cottontaildb).
+```json
+{
+  "database": "PgVectorConnectionProvider",
+        "parameters": {
+          "host": "localhost",
+          "port": "5432",
+          "database": "database",
+          "username": "user",
+          "password": "password"
+  }
+}
+```
 
 ```json
 {
@@ -97,29 +109,13 @@ The database which is supported by vitrivr-engine is [CottontailDB](https://gith
 }
 ```
 
-## Field
-
-In vitrivr-engine, the term _field_ represents features which are to be used.
-In particular, each field is uniquely named and might be parameterised.
-
-_Note: In technical terms, each field has to be backed by an `Analyser`, whose output is a descriptor. During ingestion, the analyser produces the representing descriptor of a retrievable, during retrieval the analysis step involves the execution of a query using the derived descriptor._
-
-```json
-"uniqueName": {
-  "factory": "FactoryClass",
-  "parameters":{
-    "key": "value"
-  }
-}
-```
-
 A note about fields in vitrivr-engine: Due to its highly modular architecture, a handful of features to be used as fields are shipped with vitrivr-engine. The toy example is the `AverageColor`. Depending on use case, custom features can be added.
 
 See [analysier / field overview](Analyser-Overview).
 
 ## Exporter
 
-In constrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces **exports new, derived** data.
+In contrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces **exports new, derived** data.
 
 ```json
 "uniqueName": {
@@ -133,7 +129,7 @@ In constrast to an analyser / a field, in vitrivr-engine, an _exporter_ produces
 
 ## Resolver
 
-A _resolver_ is responsible to resolve a physical ressource based on information present in a retrievable.
+A _resolver_ is responsible to resolve a physical resource based on information present in a retrievable.
 
 ```json
 "uniqueName": {
@@ -200,7 +196,7 @@ The configuration consists of blocks for the database connection (one), fields (
 ```
 
 The newly introduces property `extractionPipelines` is a list of names ingestion pipelines and the path to the JSON file containing the pipeline configuration.
-This is useful, if pre-defined ingestion pipelines are to be used. However, there is also the possiblity to provide the pipeline configuration on-the-fly, which is why this property is optional.
+This is useful, if pre-defined ingestion pipelines are to be used. However, there is also the possibility to provide the pipeline configuration on-the-fly, which is why this property is optional.
 
 ## Creating indexes
 
@@ -405,7 +401,7 @@ The _decoder_ segments the media data into _content_ and provides therefore the 
 ```json
 {
   "type":"DECODER",
-  "factory":"FacotryClass"
+  "factory":"FactoryClass"
 }
 ```
 
@@ -482,9 +478,9 @@ Currently, `vitrivr-engine` supports three type of merging strategies:
 * `COMBINE` : Merges `Retrievable`s from the input operations and emits a `Retrievable`, once it was received on every input.      
 * `CONCAT`  : Collects `Retrievable`s from the incoming flows in order of occurence, i.e., operation 1, then operation 2 etc.      
 
-### Persistance
+### Persistence
 
-In order to persist the results of the ingestion, an operation (or multiple ones) have to be specified in the special `output` proprety of the ingestion configuration.
+In order to persist the results of the ingestion, an operation (or multiple ones) have to be specified in the special `output` property of the ingestion configuration.
 If multiple operations are specified as output, then additionally, a `mergeType` has to be defined, see [merging](#Branching-and-Merging).
 
 ## Ingestion Configuration
@@ -493,11 +489,11 @@ An ingestion pipeline is stored as a JSON file.
 
 It's properties are as follows:
 
-* `schema`    : The schema the ingestion operatos on
+* `schema`    : The schema the ingestion operators on
 * `context`   : The global and local [ingestion context](#Ingestion-Context)
 * `operators` : The [ingestion operators](#Ingestion-Operator)
 * `operations`: The [ingestion operations](#Ingestion-Operations)
-* `output`    : The [persistance operations](#Persistance)
+* `output`    : The [persistence operations](#Persistence)
 * `mergeType` : Optional [merge strategy](#Branching-and-Merging)
 
 For a simple example, see the [Getting Started](Getting-Started) guide's ingestion pipeline.
