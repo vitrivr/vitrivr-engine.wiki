@@ -13,7 +13,7 @@ In case your contribution would cover something new, it is best to first open an
 ## Prerequisites
 
 * JDK 21 or higher, e.g. [OpenJDK](https://openjdk.org/)
-* [Cottontail >0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
+* [PostgreSQL](https://www.postgresql.org/) with [PGVector](https://github.com/pgvector/pgvector) or [Cottontail >0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
 * An IDE (e.g. [JetBrains IntellIJ IDEA Community](https://www.jetbrains.com/idea/download/) )
 * A basic understanding of [Kotlin](https://kotlinlang.org/)
 * An understanding on how vitrivr-engine works. [Read More](../Documentation)
