@@ -22,7 +22,7 @@ Additionally, reading the introduction of the [Documentation](Documentation) wik
 Technical requirements are as follows:
 
 * JDK 21 or higher, e.g. [OpenJDK](https://openjdk.org/)
-* [PostgreSQL](https://www.postgresql.org/) or [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
+* [PostgreSQL](https://www.postgresql.org/) with [PGVector](https://github.com/pgvector/pgvector) or [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
 * A collection of multimedia data
 
 ## Setup
