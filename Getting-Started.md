@@ -28,7 +28,7 @@ Windows:
 .\gradlew.bat distZip
 ```
 3. Unzip the distribution, e.g. `unzip -d ../instance/ vitrivr-engine-server/build/distributions/vitrivr-engine-server-0.0.1-SNAPSHOT.zip`
-4. Prepare the media data into a folder called `sandbox/media`
+4. Prepare the media data into a folder called `example/media`
 
 By now, you should have the following folder structure:
 ```
@@ -41,7 +41,7 @@ By now, you should have the following folder structure:
     + bin/
     |
     + lib/
-+ sandbox/
++ example/
   |
   + media/
     |
@@ -56,7 +56,7 @@ From now on, we navigate to the `instance` folder.
 
 ## Interlude - What do we do?
 
-The goal of this guide is to give a headstart to use vitrivr-engine for ingestion and retrieval.
+The goal of this guide is to give a head start to use vitrivr-engine for ingestion and retrieval.
 Ultimately, our goal is to search a multimedia collection using content-based methods, such as querying our system with a colour.
 In order to do so, the system has to have a representation of the files in the collection and be aware of their colour.
 For the sake of this guide, we configure vitrivr-engine in a way that the average colour can be searched for, hence this is our feature of choice.
@@ -72,7 +72,7 @@ Create a file `schema.json`:
 ```json
 {
   "schemas": {
-    "sandbox": {}
+    "example": {}
   }
 }
 ```
@@ -80,7 +80,7 @@ For the sake of this guide we simply limit ourselves to a single schema.
 
 ### Database Connection
 
-vitrivr-engine requries a running database. Currently, we support [CottontailDB](https://github.com/vitrivr/cottontaildb) or [PostgreSQL with pgVector](https://github.com/pgvector/pgvector).
+vitrivr-engine requires a running database. Currently, we support [CottontailDB](https://github.com/vitrivr/cottontaildb) or [PostgreSQL with pgVector](https://github.com/pgvector/pgvector).
 
 We define the database connection at the beginning of the schema:
 
@@ -88,7 +88,7 @@ We define the database connection at the beginning of the schema:
 ```json
 {
   "schemas": {
-    "sandbox": {
+    "example": {
       "connection": {
         "database": "CottontailConnectionProvider",
         "parameters": {
@@ -104,7 +104,7 @@ We define the database connection at the beginning of the schema:
 ```json
 {
   "schemas": {
-    "sandbox": {
+    "example": {
       "connection": {
         "database": "PgVectorConnectionProvider",
         "parameters": {
@@ -130,12 +130,15 @@ Features are defined as _fields_ on the schema:
 ```json
 {
   "schemas": {
-    "sandbox": {
+    "example": {
       "connection": {
-        "database": "CottontailConnectionProvider",
+        "database": "PgVectorConnectionProvider",
         "parameters": {
-          "Host": "127.0.0.1",
-          "port": "1865"
+          "host": "127.0.0.1",
+          "port": "5432",
+          "database": "postgres",
+          "username": "postgres",
+          "password": <password>
         }
       },
       "fields": {
@@ -150,7 +153,7 @@ Features are defined as _fields_ on the schema:
   }
 }
 ```
-This defines two fields, `averagecolor` and `file` on our `sandbox` schema.
+This defines two fields, `averagecolor` and `file` on our `example` schema.
 
 ### Resolver and Exporter
 
@@ -160,7 +163,7 @@ we configure a disk _resolver_ and a thumbnail _exporter_:
 ```json
 {
   "schemas": {
-    "sandbox": {
+    "example": {
       "connection": {
         "database": "CottontailConnectionProvider",
         "parameters": {
@@ -180,7 +183,7 @@ we configure a disk _resolver_ and a thumbnail _exporter_:
         "disk": {
           "factory": "DiskResolver",
           "parameters": {
-            "location": "../sandbox/thumbnails/"
+            "location": "../example/thumbnails/"
           }
         }
       },
@@ -199,7 +202,7 @@ we configure a disk _resolver_ and a thumbnail _exporter_:
 }
 ```
 
-We configure the _disk_ named resolver such that its location is `../sandbox/thumbnails/` (remember: we operate from within the `instance` folder).
+We configure the _disk_ named resolver such that its location is `../example/thumbnails/` (remember: we operate from within the `instance` folder).
 Additionally, we setup the `thumbnail` exporter such that the MIME type will be JPG and the longer side will have `400px`.
 
 ## Ingestion
@@ -210,17 +213,17 @@ Create a file `ingestion-image.json`:
 
 ```json
 {
-  "schema": "sandbox",
+  "schema": "example",
   "context": {
       "contentFactory": "InMemoryContentFactory",
       "resolvers": [ "disk" ],
       "local": {
           "enumerator": {
-              "path": "../sandbox/media/",
+              "path": "../example/media/",
               "depth": "1"
           },
           "thumbnail": {
-              "path": "../sandbox/thumbnails/"
+              "path": "../example/thumbnails/"
           },
           "filter": {
               "type": "SOURCE:IMAGE"
@@ -249,10 +252,10 @@ Create a file `ingestion-image.json`:
 }
 ```
 
-Frist, we define in `context.local` corresponding parameters, such as where the media files are (`context.local.enumerator.path`) and where to store the thumbnails (`context.local.thumbnails.location`).
+First, we define in `context.local` corresponding parameters, such as where the media files are (`context.local.enumerator.path`) and where to store the thumbnails (`context.local.thumbnails.location`).
 Second, in `operators` we define what operators form the pipeline. Here, the names given are also the names required to be used in the `context.local`.
 Third, we define the operations, the pipeline. See below.
-Fourth, with the `output` property, we define after which operation the persistance of the representations happens.
+Fourth, with the `output` property, we define after which operation the persistence of the representations happens.
 
 **Pipeline**
 The pipeline is defined as follows:
@@ -262,7 +265,7 @@ to the `thumbnail` and `averagecolor` operators. The `filter` operator merges th
 
 ## Run Extraction
 
-We have built vitrivr-engine, have a running CottontailDB instance and also created our `schema.json` and `ingestion-image.json` configuration files.
+We have built vitrivr-engine, have a running PostgreSQL (or CottontailDB) instance and also created our `schema.json` and `ingestion-image.json` configuration files.
 
 Let's start vitrivr-engine, which will result in the CLI running. We also pass our schema to vitrivr-engine:
 
@@ -270,13 +273,13 @@ Let's start vitrivr-engine, which will result in the CLI running. We also pass o
 ./vitrivr-engine-server-0.0.1-SNAPSHOT/bin/vitrivr-engine-server schema.json
 ```
 
-Within the CLI, we first initialise the database:
+Within the CLI, we first initialize the database:
 
 ```
-v> sandbox init
+v> example init
 ```
 
-We use the command `sandbox` to address our defined schema and use the sub command `init` in order to initialise and prepare the database.
+We use the command `example` to address our defined schema and use the sub command `init` in order to initialize and prepare the database.
 
 Then, we start the extraction, which results in the print of something along the line:
 
@@ -284,15 +287,15 @@ Then, we start the extraction, which results in the print of something along the
 Started extraction job with UUID <uuid>
 ```
 
-The server has been started as well on the (default) port `7070`, hence we can use the  [OpenAPI swagger ui](http://localhost:7070/swagger-ui) to check on the status of the extraction job (replace `<uuid>` with your uuid of the extraction):
+The server has been started as well on the (default) port `7070`, hence we can use the  [OpenAPI swagger ui](http://localhost:7070/swagger-ui) to check on the status of the extraction job (replace `<uuid>` with your UUID of the extraction):
 
 ```bash
 curl -X 'GET' \
-  'http://localhost:7070/api/sandbox/index/<uuid>' \
+  'http://localhost:7070/api/example/index/<uuid>' \
   -H 'accept: application/json'
 ```
 
-Depending on your sandbox collection and hardware, this might be already done or take a while.
+Depending on your example collection and hardware, this might be already done or take a while.
 
 Once the extraction is complete, you can move on to the retrieval part:
 
@@ -311,7 +314,7 @@ The former is a representation of the average colour of the media data as 3-long
 In the case of a vector representation, **n**earest **n**eighbour **s**earch (NNS) is performed.
 
 Head over to the [OpenAPI swagger ui](http://localhost:7070/swagger-ui) and locate the `query` endpoint.
-Using the swagger UI, try out the query by specifying the _schema_ as `sandbox` and paste the following example NNS query for the field `averagecolor`:
+Using the swagger UI, try out the query by specifying the _schema_ as `example` and paste the following example NNS query for the field `averagecolor`:
 
 ```json
 {
@@ -337,7 +340,7 @@ Using the swagger UI, try out the query by specifying the _schema_ as `sandbox` 
 }
 ```
 
-![example-query-sandbox-averagecolor](https://github.com/vitrivr/vitrivr-engine/assets/1503249/a6734f59-a653-4814-9497-19fad9280e9c)
+![example-query-example-averagecolor](https://github.com/vitrivr/vitrivr-engine/assets/1503249/a6734f59-a653-4814-9497-19fad9280e9c)
 
 
 This will query vitrivr-engine for the average colour with values `[0.5,0.5,0.5]`, which is a medium grey.
@@ -346,7 +349,7 @@ This will query vitrivr-engine for the average colour with values `[0.5,0.5,0.5]
 
 To query a sub-field of a structured descriptor, such as the `file` field, containing the `path` (text) and `size` (number) sub-fields, a Boolean query on sub-fields are used.
 
-In the followng example, we search for files with a size larger than `15000` bytes:
+In the following example, we search for files with a size larger than `15000` bytes:
 
 ```json
 {
