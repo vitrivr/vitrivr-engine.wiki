@@ -10,7 +10,7 @@
 
 as seen in the following architecture diagram.
 
-<img width="1210" height="562" alt="vitrivr-engine" src="https://github.com/user-attachments/assets/1ea0f513-f119-4253-9281-60420a0d4e10" />
+![vitrivr-engine](https://github.com/user-attachments/assets/a4d7bfd5-86b5-4392-9158-4f74aec3982b)
 
 
 This is the documentation for [_vitrivr-engine_](https://github.com/vitrivr/vitrivr-engine/), the **retrieval engine**.
