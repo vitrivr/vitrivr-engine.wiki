@@ -22,14 +22,14 @@ Additionally, reading the introduction of the [Documentation](Documentation) wik
 Technical requirements are as follows:
 
 * JDK 21 or higher, e.g. [OpenJDK](https://openjdk.org/)
-* [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
-* The [example collection](https://download.dbis.unibas.ch/vitrivr/example-collection.tar.gz) consisting of CC-0 videos and images. This is arguably a small collection and a real-world multimedia collection would be significantly larger.
+* [PostgreSQL](https://www.postgresql.org/) or [CottontailDB](https://github.com/vitrivr/cottontaildb) at least [v0.16.5](https://github.com/vitrivr/cottontaildb/releases/tag/0.16.5)
+* A collection of multimedia data
 
 ## Setup
 
 In case no [release](https://github.com/vitrivr/vitrivr-engine/releases) exists, then _building_ vitrivr-engine is required.
 
-1. Start [CottontailDB](https://github.com/vitrivr/cottontaildb?tab=readme-ov-file#building-and-starting-cottontail-db) on the default port `1865`
+1. Start [PostgreSQL](https://www.postgresql.org/) on the default port `5432` or alternatively use [CottontailDB](https://github.com/vitrivr/cottontaildb)
 2. Build vitrivr-engine (from the root of the [repository](https://github.com/vitrivr/vitrivr-engine)):
 Unix:
 ```sh
@@ -67,7 +67,6 @@ By now, you should have the following folder structure:
 ```
 
 The `cottontaildb` folder is optional and might contain either the DBMS or the repository. We will not delve deeper into the cottontail setup.
-In the
 
 # The Schema
 
@@ -75,40 +74,20 @@ Since we have images and videos with a rather diverse set of styles, we aim on e
 Therefore, we set the schema accordingly:
 
 ```json
-
-```
-
-The schema _fields_ in detail:
-
-| Field | Type | Description | Module |
-|-------|------|-------------|------|
-| `averagecolor`| Vector, length: 3 | The most basic feature for completeness sake | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
-| `clip`| Vector, length: 512 | CLIP based dense embedding, enables textual, concept search | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
-| `file`| Structural | Metadata for the file | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
-| `whisper`| Textual | ASR: OpenAI whisper deep learning based subtitle analysis | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
-| `ocr`| Textual | OCR: Text recogntion both for images and videos, however for videos only on key frames | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
-| `dino`| Vector length 384 | DINO based dense embedding, predominantly for query-by-example | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
-| `time`| Structural| Temporal metadata for time-based media (e.g. video, audio) | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
-| `video`| Structural | Metadata for videos, e.g. resolution, FPS, ... | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
-
-The [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) module depends on the [feature extraction server](https://github.com/vitrivr/feature-extraction-server), a micro service for extraction and queries using pre-trained deep learning models.
-There is a [list](https://github.com/vitrivr/feature-extraction-server?tab=readme-ov-file#tasks) of available tasks and the [README](https://github.com/vitrivr/feature-extraction-server/blob/main/README.md) explains the setup.
-
-For the sake of this tutorial, we assume that there is a FES instance running on the same machine, available under the host `http://127.0.0.1:8888` (which should be the default port, following the instructions of FES).
-
-## Schema Configuration
-
-This is the schema we use:
-
-```json
 {
+  "api": {
+    "port": "7071"
+  },
   "schemas": {
     "example": {
       "connection": {
-        "database": "CottontailConnectionProvider",
+        "database": "PgVectorConnectionProvider",
         "parameters": {
-          "Host": "127.0.0.1",
-          "port": "1865"
+          "host": "localhost",
+          "port": "5432",
+          "database": "database",
+          "username": "user",
+          "password": "password"
         }
       },
       "fields": {
@@ -119,33 +98,33 @@ This is the schema we use:
           "factory": "FileSourceMetadata"
         },
         "clip": {
-          "factory": "DenseEmbedding",
+          "factory": "CLIP",
           "parameters": {
-            "host": "http://127.0.0.1:8888",
-            "model": "open-clip-vit-b32",
-            "length":"512"
+            "host": "http://localhost:8888"
           }
         },
         "dino": {
-          "factory": "DenseEmbedding",
+          "factory": "DINO",
           "parameters": {
-            "host": "http://127.0.0.1:8888/",
-            "model": "dino-v2-vits14",
-            "length":"384"
-          }
-        },
-        "whisper": {
-          "factory": "ASR",
-          "parameters": {
-            "host": "http://127.0.0.1:8888/",
-            "model": "whisper"
+            "host": "http://localhost:8888"
           }
         },
         "ocr": {
-          "factory": "OCR",
+          "factory": "OpticalCharacterRecognition",
           "parameters": {
-            "host": "http://127.0.0.1:8888/",
-            "model": "tesseract"
+            "host": "http://localhost:8888"
+          }
+        },
+        "asr": {
+          "factory": "AutomaticSpeechRecognition",
+          "parameters": {
+            "host": "http://localhost:8888"
+          }
+        },
+        "emotionsface": {
+          "factory": "EmotionsFace",
+          "parameters": {
+            "host": "http://localhost:8888"
           }
         },
         "time": {
@@ -153,10 +132,10 @@ This is the schema we use:
         },
         "video": {
           "factory": "VideoSourceMetadata"
-        },
+        }
       },
       "resolvers": {
-        "disk": {
+        "thumbnails": {
           "factory": "DiskResolver",
           "parameters": {
             "location": "./example/thumbs"
@@ -167,16 +146,141 @@ This is the schema we use:
         "thumbnail": {
           "factory": "ThumbnailExporter",
           "parameters": {
-            "maxSideResolution": "300",
-            "mimeType": "JPG",
-            "resolver": "disk"
+            "resolver": "thumbnails",
+            "maxSideResolution": "500",
+            "mimeType": "JPG"
           }
         }
       },
-      "extractionPipelines": {}
+      "extractionPipelines": {
+        "img": {
+          "path": "./example-configs/image-ingest.json"
+        },
+        "vid": {
+          "path": "./example-configs/video-ingest.json"
+        }
+      }
     }
   }
 }
+
+
+```
+The default port of the api is 7070. 
+The schema _fields_ in detail:
+
+| Field | Type | Description | Module |
+|-------|------|-------------|------|
+| `averagecolor`| Vector, length: 3 | The most basic feature for completeness sake | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+| `clip`| Vector, length: 512 | CLIP based dense embedding, enables textual, concept search | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `file`| Structural | Metadata for the file | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+| `asr`| Textual | ASR: OpenAI whisper deep learning based subtitle analysis | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `ocr`| Textual | OCR: Text recogntion both for images and videos, however for videos only on key frames | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `dino`| Vector, length: 384 | DINO based dense embedding, predominantly for query-by-example | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `emotionsface`| Vector, length: 7 | Vector indicating the emotions found on the people's faces | [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) |
+| `time`| Structural| Temporal metadata for time-based media (e.g. video, audio) | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+| `video`| Structural | Metadata for videos, e.g. resolution, FPS, ... | [core](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-core) |
+
+The [fes](https://github.com/vitrivr/vitrivr-engine/tree/dev/vitrivr-engine-module-fes) module depends on the [feature extraction server](https://github.com/vitrivr/feature-extraction-server), a micro service for extraction and queries using pre-trained deep learning models.
+There is a [list](https://github.com/vitrivr/feature-extraction-server?tab=readme-ov-file#tasks) of available tasks and the [README](https://github.com/vitrivr/feature-extraction-server/blob/main/README.md) explains the setup.
+
+For the sake of this tutorial, we assume that there is a FES instance running on the same machine, available under the host `http://localhost:8888` (which should be the default port, following the instructions of FES).
+
+## Schema Configuration
+
+This is the schema we use:
+
+```json
+{
+  "api": {
+    "port": "7071"
+  },
+  "schemas": {
+    "example": {
+      "connection": {
+        "database": "PgVectorConnectionProvider",
+        "parameters": {
+          "host": "localhost",
+          "port": "5432",
+          "database": "database",
+          "username": "user",
+          "password": "password"
+        }
+      },
+      "fields": {
+        "averagecolor": {
+          "factory": "AverageColor"
+        },
+        "file": {
+          "factory": "FileSourceMetadata"
+        },
+        "clip": {
+          "factory": "CLIP",
+          "parameters": {
+            "host": "http://localhost:8888"
+          }
+        },
+        "dino": {
+          "factory": "DINO",
+          "parameters": {
+            "host": "http://localhost:8888"
+          }
+        },
+        "ocr": {
+          "factory": "OpticalCharacterRecognition",
+          "parameters": {
+            "host": "http://localhost:8888"
+          }
+        },
+        "asr": {
+          "factory": "AutomaticSpeechRecognition",
+          "parameters": {
+            "host": "http://localhost:8888"
+          }
+        },
+        "emotionsface": {
+          "factory": "EmotionsFace",
+          "parameters": {
+            "host": "http://localhost:8888"
+          }
+        },
+        "time": {
+          "factory": "TemporalMetadata"
+        },
+        "video": {
+          "factory": "VideoSourceMetadata"
+        }
+      },
+      "resolvers": {
+        "thumbnails": {
+          "factory": "DiskResolver",
+          "parameters": {
+            "location": "./example/thumbs"
+          }
+        }
+      },
+      "exporters": {
+        "thumbnail": {
+          "factory": "ThumbnailExporter",
+          "parameters": {
+            "resolver": "thumbnails",
+            "maxSideResolution": "500",
+            "mimeType": "JPG"
+          }
+        }
+      },
+      "extractionPipelines": {
+        "img": {
+          "path": "./example-configs/image-ingest.json"
+        },
+        "vid": {
+          "path": "./example-configs/video-ingest.json"
+        }
+      }
+    }
+  }
+}
+
 
 ```
 
@@ -237,84 +341,98 @@ Store the pipeline as configuration JSON file under `example/image-pipeline.json
   "schema": "example",
   "context": {
     "contentFactory": "InMemoryContentFactory",
-    "resolverName":"disk",
-    "local": {
-      "enumerator": {
-        "path": "./example/media/",
-        "depth": "3"
-      },
-      "filter": {
-        "type": "SOURCE:IMAGE"
-      }
-    }
+    "resolvers":["thumbnails"]
   },
   "operators": {
     "enumerator": {
-      "type": "ENUMERATOR",
       "factory": "FileSystemEnumerator",
-      "mediaTypes": ["IMAGE"]
+      "parameters": {
+        "path": "./example/media/",
+        "depth": "3",
+        "mediaTypes": "IMAGE"
+      }
     },
     "decoder": {
-      "type": "DECODER",
       "factory": "ImageDecoder"
     },
+    "metadata":{
+      "field": "video"
+    },
+    "source":{
+      "field": "file"
+    },
+    "aggregator": {
+      "factory": "MiddleContentAggregator"
+    },
+    "persister": {
+      "factory": "PersistRetrievableTransformer"
+    },
+    "time": {
+      "field": "time"
+    },
     "averagecolor": {
-      "type": "EXTRACTOR",
-      "fieldName": "averagecolor"
+      "field": "averagecolor"
     },
     "clip": {
-      "type": "EXTRACTOR",
-      "fieldName": "clip"
+      "field": "clip"
     },
     "dino": {
-      "type": "EXTRACTOR",
-      "fieldName": "dino"
+      "field": "dino"
     },
     "ocr": {
-      "type": "EXTRACTOR",
-      "fieldName": "ocr"
+      "field": "ocr"
     },
-    "meta-file": {
-      "type": "EXTRACTOR",
-      "fieldName": "file"
+    "asr": {
+      "field": "asr"
     },
-    "meta-video": {
-      "type": "EXTRACTOR",
-      "fieldName": "video"
-    },
-    "meta-time": {
-      "type": "EXTRACTOR",
-      "fieldName": "time"
+    "emotionsface": {
+      "field": "emotionsface"
     },
     "thumbnail": {
-      "type": "EXPORTER",
-      "exporterName": "thumbnail"
+      "exporter": "thumbnail"
     },
     "filter": {
-      "type": "TRANSFORMER",
-      "factory": "TypeFilterTransformer"
+      "factory": "TypeFilterTransformer",
+      "parameters": {
+        "type": "SOURCE:VIDEO"
+      }
     }
   },
   "operations": {
-    "stage-0-0": {"operator": "enumerator"},
-    "stage-1-0": {"operator": "decoder","inputs": ["stage-0-0"]},
-    "stage-2-0": {"operator": "clip","inputs": ["stage-1-0"]},
-    "stage-2-1": {"operator": "dino","inputs": ["stage-1-0"]},
-    "stage-2-2": {"operator": "ocr","inputs": ["stage-1-0"]},
-    "stage-2-3": {"operator": "averagecolor","inputs": ["stage-1-0"]},
-    "stage-2-4": {"operator": "thumbnail","inputs": ["stage-1-0"]},
-    "stage-3-0": {"operator": "filter","inputs": ["stage-2-3","stage-2-4"], "merge": "COMBINE"},
-    "stage-4-0": {"operator": "meta-file", "inputs": ["stage-3-0"]}
+    "enumerator": {"operator": "enumerator"},
+    "decoder": {"operator": "decoder", "inputs": ["enumerator"]},
+    "middle": {"operator": "aggregator", "inputs": ["decoder"]},
+    "persist": {"operator": "persister", "inputs": ["middle"]},
+    "metadata": {"operator": "metadata", "inputs": ["persist"]},
+    "source": {"operator": "source", "inputs": ["persist"]},
+    "time": {"operator": "time", "inputs": ["persist"]},
+    "averagecolor": {"operator": "averagecolor", "inputs": ["persist"]},
+    "clip": {"operator": "clip", "inputs": ["persist"]},
+    "dino": {"operator": "dino", "inputs": ["persist"]},
+    "ocr": {"operator": "ocr", "inputs": ["persist"]},
+    "asr": {"operator": "asr", "inputs": ["persist"]},
+    "emotionsface": {"operator": "emotionsface", "inputs": ["persist"]},
+    "emotionsocr": {"operator": "emotionsocr", "inputs": ["persist"]},
+    "emotionssound": {"operator": "emotionssound", "inputs": ["persist"]},
+    "thumbnail": {"operator": "thumbnail", "inputs": ["persist"]}
   },
   "output": [
-    "stage-2-0",
-    "stage-2-1",
-    "stage-2-2",
-    "stage-2-3",
-    "stage-4-0"
+    "averagecolor",
+    "thumbnail",
+    "metadata",
+    "source",
+    "time",
+    "averagecolor",
+    "clip",
+    "dino",
+    "ocr",
+    "asr",
+    "emotionsface",
+    "thumbnail"
   ],
-  "mergeType": "COMBINE"
+  "mergeType": "MERGE"
 }
+
 ```
 
 ## Video Pipeline
@@ -370,99 +488,99 @@ Store the pipeline as configuration JSON file under `example/video-pipeline.json
   "schema": "example",
   "context": {
     "contentFactory": "InMemoryContentFactory",
-    "resolverName":"disk",
-    "local": {
-      "enumerator": {
+    "resolvers":["thumbnails"]
+  },
+  "operators": {
+    "enumerator": {
+      "factory": "FileSystemEnumerator",
+      "parameters": {
         "path": "./example/media/",
-        "depth": "3"
-      },
-      "decoder": {
-        "timeWindowMs": "30_000"
-      },
-      "filter": {
+        "depth": "3",
+        "mediaTypes": "VIDEO"
+      }
+    },
+    "decoder": {
+      "factory": "VideoDecoder",
+      "parameters": {
+        "timeWindowMs": "30000"
+      }
+    },
+    "metadata":{
+      "field": "video"
+    },
+    "source":{
+      "field": "file"
+    },
+    "aggregator": {
+      "factory": "MiddleContentAggregator"
+    },
+    "persister": {
+      "factory": "PersistRetrievableTransformer"
+    },
+    "time": {
+      "field": "time"
+    },
+    "averagecolor": {
+      "field": "averagecolor"
+    },
+    "clip": {
+      "field": "clip"
+    },
+    "dino": {
+      "field": "dino"
+    },
+    "ocr": {
+      "field": "ocr"
+    },
+    "asr": {
+      "field": "asr"
+    },
+    "emotionsface": {
+      "field": "emotionsface"
+    },
+    "thumbnail": {
+      "exporter": "thumbnail"
+    },
+    "filter": {
+      "factory": "TypeFilterTransformer",
+      "parameters": {
         "type": "SOURCE:VIDEO"
       }
     }
   },
-  "operators": {
-    "enumerator": {
-      "type": "ENUMERATOR",
-      "factory": "FileSystemEnumerator",
-      "mediaTypes": ["VIDEO"]
-    },
-    "decoder": {
-      "type": "DECODER",
-      "factory": "VideoDecoder"
-    },
-    "selector": {
-      "type": "TRANSFORMER",
-      "factory": "LastContentAggregator"
-    },
-    "averagecolor": {
-      "type": "EXTRACTOR",
-      "fieldName": "averagecolor"
-    },
-    "clip": {
-      "type": "EXTRACTOR",
-      "fieldName": "clip"
-    },
-    "dino": {
-      "type": "EXTRACTOR",
-      "fieldName": "dino"
-    },
-    "whisper": {
-      "type": "EXTRACTOR",
-      "fieldName": "whisper"
-    },
-    "ocr": {
-      "type": "EXTRACTOR",
-      "fieldName": "ocr"
-    },
-    "meta-file": {
-      "type": "EXTRACTOR",
-      "fieldName": "file"
-    },
-    "meta-video": {
-      "type": "EXTRACTOR",
-      "fieldName": "video"
-    },
-    "meta-time": {
-      "type": "EXTRACTOR",
-      "fieldName": "time"
-    },
-    "thumbnail": {
-      "type": "EXPORTER",
-      "exporterName": "thumbnail"
-    },
-    "filter": {
-      "type": "TRANSFORMER",
-      "factory": "TypeFilterTransformer"
-    }
-  },
   "operations": {
-    "stage-0-0": {"operator": "enumerator"},
-    "stage-1-0": {"operator": "decoder","inputs": ["stage-0-0"]},
-    "stage-2-0": {"operator": "selector","inputs": ["stage-1-0"]},
-    "stage-3-0": {"operator": "clip","inputs": ["stage-2-0"]},
-    "stage-3-1": {"operator": "dino","inputs": ["stage-2-0"]},
-    "stage-3-2": {"operator": "whisper","inputs": ["stage-1-0"]},
-    "stage-3-3": {"operator": "ocr","inputs": ["stage-2-0"]},
-    "stage-3-4": {"operator": "averagecolor","inputs": ["stage-2-0"]},
-    "stage-3-5": {"operator": "thumbnail","inputs": ["stage-2-0"]},
-    "stage-4-0": {"operator": "filter","inputs": ["stage-3-5","stage-3-4"], "merge": "COMBINE"},
-    "stage-5-0": {"operator": "meta-file", "inputs": ["stage-4-0"]},
-    "stage-6-0": {"operator": "meta-video", "inputs": ["stage-5-0"]},
-    "stage-7-0": {"operator": "meta-time", "inputs": ["stage-6-0"]}
+    "enumerator": {"operator": "enumerator"},
+    "decoder": {"operator": "decoder", "inputs": ["enumerator"]},
+    "middle": {"operator": "aggregator", "inputs": ["decoder"]},
+    "persist": {"operator": "persister", "inputs": ["middle"]},
+    "metadata": {"operator": "metadata", "inputs": ["persist"]},
+    "source": {"operator": "source", "inputs": ["persist"]},
+    "time": {"operator": "time", "inputs": ["persist"]},
+    "averagecolor": {"operator": "averagecolor", "inputs": ["persist"]},
+    "clip": {"operator": "clip", "inputs": ["persist"]},
+    "dino": {"operator": "dino", "inputs": ["persist"]},
+    "ocr": {"operator": "ocr", "inputs": ["persist"]},
+    "asr": {"operator": "asr", "inputs": ["persist"]},
+    "emotionsface": {"operator": "emotionsface", "inputs": ["persist"]},
+    "thumbnail": {"operator": "thumbnail", "inputs": ["persist"]}
   },
   "output": [
-    "stage-3-0",
-    "stage-3-1",
-    "stage-3-2",
-    "stage-3-3",
-    "stage-7-0"
+    "averagecolor",
+    "thumbnail",
+    "metadata",
+    "source",
+    "time",
+    "averagecolor",
+    "clip",
+    "dino",
+    "ocr",
+    "asr",
+    "emotionsface",
+    "thumbnail"
   ],
-  "mergeType": "COMBINE"
+  "mergeType": "MERGE"
 }
+
 ```
 Note the `timeWindowMs` `decoder` context propety, which is set to 30s - half a minute - for this particular setup.
 
@@ -1002,36 +1120,37 @@ If you followed this tutorial, this shouldn't be a problem. Another solution to 
 
 ```json
 {
-      "inputs": {
-            "mytext1": {"type": "TEXT", "data": "orange starfish on the seafloor"},
-            "mytext2": {"type": "TEXT", "data": "a seasnake on the seafloor"}
-      },
-      "operations": {
-         "clip1" : {"type": "RETRIEVER", "field": "clip", "input": "mytext1"},
-         "relations1" : {"type": "TRANSFORMER", "transformerName": "RelationExpander", "input": "clip1"},
-         "lookup1" : {"type": "TRANSFORMER", "transformerName": "FieldLookup", "input": "relations1"},
-         "clip2" : {"type": "RETRIEVER", "field": "clip", "input": "mytext2"},
-         "relations2" : {"type": "TRANSFORMER", "transformerName": "RelationExpander", "input": "clip2"},
-         "lookup2" : {"type": "TRANSFORMER", "transformerName": "FieldLookup", "input": "relations2"},
-         "temporal" : {"type": "AGGREGATOR", "aggregatorName": "TemporalSequenceAggregator", "inputs": ["lookup1", "lookup2"]},
-      
-         "aggregator" : {"type": "TRANSFORMER", "transformerName": "ScoreAggregator",  "input": "temporal"},
-         
-         "filelookup" : {"type": "TRANSFORMER", "transformerName": "FieldLookup", "input": "aggregator"}
-      },
-      "context": {
-         "global": {
-            "limit": "1000"
-         },
-         "local" : {
-            "lookup1":{"field": "time", "keys": "start, end"},
-            "relations1" :{"outgoing": "partOf"},            
-            "lookup2":{"field": "time", "keys": "start, end"},
-            "relations2" :{"outgoing": "partOf"},            
-            "filelookup": {"field": "file", "keys": "path"}
-         }
-      },
-      "output": "filelookup"
+        "inputs": {
+                "t0": {"type": "TEXT", "data": "Cat"},
+                "t1": {"type": "TEXT", "data": "Dog"}
+        },
+        "operations": {
+                "clip":        {"field": "clip", "inputs":{"txt":"t0"}, "parameters": {"limit": "10"}},
+              "clip1":       {"field": "clip", "inputs":{"txt":"t1"}, "parameters": {"limit": "10"}}, 
+                "temporal-aggregator": {"factory": "TemporalSequenceAggregator", "inputs":{"in0": "clip", "in1": "clip1"}},
+            "relations":  {"factory": "RelationExpander", "inputs":{"in": "temporal-aggregator"}, "parameters": {"outgoing": "partOf"}},
+                 "aggregator": {"factory": "ScoreAggregator", "inputs":{"in": "relations"}},
+                "timelookup": {"factory": "FieldLookup",  "inputs": {"in":"aggregator"}, "parameters": {"field": "time", "keys": "start, end"}},
+                "filelookup": {"factory": "ObjectFieldLookup",  "inputs": {"in":"desclookup"}, "parameters": {"field": "file", "predicates": "partOf", "keys": "path"}}
+        },
+        "output": "filelookup"
+}
+
+
+{
+		"inputs": {
+				"txt": {"type": "TEXT", "data": "A catfish"}
+		},
+		"operations": {
+				"clip":       {"field": "clip", "inputs":{"txt":"txt"}, "parameters": {"limit": "100"}},
+			
+    		"relations":  {"factory": "RelationExpander", "inputs":{"in": "clip"}, "parameters": {"outgoing": "partOf"}},
+			 	"aggregator": {"factory": "ScoreAggregator", "inputs":{"in": "relations"}},
+				"timelookup": {"factory": "FieldLookup",  "inputs": {"in":"aggregator"}, "parameters": {"field": "time", "keys": "start, end"}},
+				"desclookup": {"factory": "FieldLookup",  "inputs": {"in":"timelookup"}, "parameters": {"field": "clip", "keys": "descriptord"}},
+				"filelookup": {"factory": "ObjectFieldLookup",  "inputs": {"in":"desclookup"}, "parameters": {"field": "file", "predicates": "partOf", "keys": "path"}}
+		},
+		"output": "filelookup"
 }
 ```
 
@@ -1120,13 +1239,9 @@ vitrivr-json migrate-to -n vitrivr-pg
           "factory": "FileSourceMetadata"
         },
         "clip": {
-          "factory": "DenseEmbedding",
+          "factory": "CLIP",
           "parameters": {
-            "host": "http://10.34.64.84:8888/",
-            "model": "open-clip-vit-b32",
-            "length": "512",
-            "timeoutSeconds": "100",
-            "retries": "1000"
+            "host": "http://localhost:8888"
           }
         },
         "time": {
@@ -1179,13 +1294,9 @@ vitrivr-json migrate-to -n vitrivr-pg
           "factory": "FileSourceMetadata"
         },
         "clip": {
-          "factory": "DenseEmbedding",
+          "factory": "CLIP",
           "parameters": {
-            "host": "http://10.34.64.84:8888/",
-            "model": "open-clip-vit-b32",
-            "length": "512",
-            "timeoutSeconds": "100",
-            "retries": "1000"
+            "host": "http://localhost:8888"
           }
         },
         "time": {
@@ -1236,13 +1347,9 @@ vitrivr-json migrate-to -n vitrivr-pg
           "factory": "FileSourceMetadata"
         },
         "clip": {
-          "factory": "DenseEmbedding",
+          "factory": "CLIP",
           "parameters": {
-            "host": "http://10.34.64.84:8888/",
-            "model": "open-clip-vit-b32",
-            "length": "512",
-            "timeoutSeconds": "100",
-            "retries": "1000"
+            "host": "http://localhost:8888"
           }
         },
         "time": {
