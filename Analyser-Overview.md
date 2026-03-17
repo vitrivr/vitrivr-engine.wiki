@@ -4,7 +4,7 @@ All descriptors, regardless of analyser do have two sub-fields (in this order): 
 
 # Core Module
 
-Analysers from the [core module](https://github.com/vitrivr/vitrivr-engine/vitrivr-engine-core/src/main/kotlin/org/vitrivr/engine/core/features/).
+Analysers from the [core module](https://github.com/vitrivr/vitrivr-engine/tree/main/vitrivr-engine-core/src/main/kotlin/org/vitrivr/engine/core).
 
 ## Exif Metadata (`StructDescriptor`)
 
@@ -122,7 +122,7 @@ _none_
 
 # Features Module
 
-Analysers from the [features module](https://github.com/vitrivr/vitrivr-engine/vitrivr-engine-plugin-features/src/main/kotlin/org/vitrivr/engine/base/features/).
+Analysers from the [features module](https://github.com/vitrivr/vitrivr-engine/tree/main/vitrivr-engine-module-features/src/main/kotlin/org/vitrivr/engine/module/features/feature).
 
 # Feature Extraction Server Module
 
@@ -170,19 +170,13 @@ _none_
 | Property | Description |
 |----------|-------------|
 | `host`   | The host running the TorchServe instance |
-| `port`   | The corresponding port for the TorchServe instance (`grpc_inference_port`) |
-| `model`  | The name of the model to be used (listed in e.g. `http://127.0.0.1:8081/models`) |
-| `dimensions`   | The length of vectors returned by the selected model |
 
 Example:
 ```json
 "clip": {
-          "factory": "TSEmbedding",
+          "factory": "CLIP",
           "parameters": {
-            "host": "127.0.0.1",
-            "port": "7077",
-            "model": "clip_model",
-            "dimensions": "512"
+            "host": "http://localhost:8889"
           }
         }
 ```
