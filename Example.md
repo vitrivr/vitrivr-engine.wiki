@@ -1029,20 +1029,19 @@ When ingesting 3D models into the vitrivr-engine, you can create visual previews
 To generate a static preview of the 3D model in JPG format, use the following configuration:
 
 ```json
-"exporters": [
-  {
-    "name": "preview",
-    "factory": "ModelPreviewExporter",
-    "resolverName": "disk",
-    "parameters": {
-      "maxSideResolution": "400",
-      "mimeType": "GLTF",
-      "distance": "1",
-      "format": "jpg",
-      "views": "4"
-    }
+"exporters": {
+  "modelexporter": {
+     "factory": "ModelPreviewExporter",
+     "parameters": {
+       "resolver": "thumbnails",
+       "maxSideResolution": "400",
+       "mimeType": "GLTF",
+       "distance": "1",
+       "format": "jpg",
+       "views": "4"
+     }
   }
-]
+}
 ```
 
 In this example, the preview is a JPG image with four views of the model. The original 3D model format is GLTF. The resulting preview for a sample model, such as a bunny, will look like this:
@@ -1053,20 +1052,19 @@ In this example, the preview is a JPG image with four views of the model. The or
 Alternatively, you can create a GIF to showcase the 3D model. To configure this, specify the number of views and set the format to GIF:
 
 ```json
-"exporters": [
-  {
-    "name": "preview",
-    "factory": "ModelPreviewExporter",
-    "resolverName": "disk",
-    "parameters": {
-      "maxSideResolution": "400",
-      "mimeType": "GLTF",
-      "distance": "1",
-      "format": "gif",
-      "views": "30"
-    }
+"exporters": {
+  "modelexporter": {
+     "factory": "ModelPreviewExporter",
+     "parameters": {
+       "resolver": "thumbnails",
+       "maxSideResolution": "400",
+       "mimeType": "GLTF",
+       "distance": "1",
+       "format": "gif",
+       "views": "30"
+     }
   }
-]
+}
 ```
 
 In this configuration, the preview will be a GIF featuring 30 views of the model. The preview for the same bunny model will look like this:
